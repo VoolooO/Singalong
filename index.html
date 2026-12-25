@@ -737,7 +737,7 @@
     'C':0,'B#':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'Fb':4,
     'F':5,'E#':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11,'Cb':11
   };
-  const CHORD_TOKEN_RE = /^([A-G][#b]?)(?:(m|maj|min|dim|aug|sus|add|M|\+|-|°|ø|\d)*)(?:\/([A-G][#b]?))?(?:\([^\)]{1,12}\))?$/;
+  const CHORD_TOKEN_RE = /^([A-G][#b]?)(?:(m|maj|min|dim|aug|sus|add|M|[#b]\d+|\+|-|°|ø|\d)*)(?:\/([A-G][#b]?))?(?:\([^\)]{1,12}\))?$/;
   const HEBREW_RE = /[\u0590-\u05FF]/;
   const SECTION_HEADER_RE = /^(?:\[|\()?\s*(פזמון|פזמון\s*\d*|בית\s*\d*|מעבר|ברידג'?|פתיחה|סיום|סולו|אינטרו|אאוטרו|קדם\s*פזמון|verse\s*\d*|chorus\s*\d*|pre[- ]?chorus\s*\d*|bridge\s*\d*|intro|outro|solo|interlude|refrain|coda|tag)\s*(?:\]|\))?\s*:?\s*$/i;
   const CHORUS_NAME_RE = /^(פזמון|chorus|refrain)/i;
@@ -987,8 +987,35 @@ The [C]radio re[G]minds me of my [D]home far away`
     return CHORD_TOKEN_RE.test(clean);
   }
 
+  function replaceDotSpacers(str) {
+    // Convert dot/underscore alignment spacers (e.g. "Dm..........Ebmaj7.....Gm") to spaces of equal width
+    return String(str || '').replace(/(\.{2,}|_{2,})/g, m => ' '.repeat(m.length));
+  }
+
+  function isTabLine(str) {
+    const t = String(str || '').trim();
+    if (!t || HEBREW_RE.test(t)) return false;
+    const dashes = (t.match(/-/g) || []).length;
+    return dashes >= 8 && (/^[a-gA-G]?\s*\|/.test(t) || /\|[-\dhpbrs/\\~xX]+\|/.test(t));
+  }
+
+  function normalizeSplitChords(str) {
+    let out = replaceDotSpacers(str);
+    // Rejoin slash-bass accidentals ("D/F #" -> "D/F#") and split flat-minor ("B bm" -> "Bbm")
+    out = out.replace(/\b([A-G][#b]?\/[A-G])\s+([#b])(?![a-z])/g, '$1$2');
+    out = out.replace(/\b([A-G])\s+(bm|bmaj\d?|bmin\d?|b\d+)(?=\s|$|[|,.;:])/g, '$1$2');
+    // Rejoin accidentals split by PDF font runs (e.g. "F #" -> "F#", "B b" -> "Bb")
+    out = out.replace(/\b([A-G])\s+([#b])(?![a-z])/g, '$1$2');
+    // Rejoin minor/major/sus/dim/aug/add and numbers split by PDF runs
+    out = out.replace(/\b([A-G][#b]?)\s+(m|min|maj|Maj|dim|aug|sus\d?|add\d?|M)(?![a-z])/g, '$1$2');
+    out = out.replace(/\b([A-G][#b]?(?:m|min|maj|Maj|dim|aug|sus|add|M)?)\s+(\d+)(?=\s|$|[|,.;:])/g, '$1$2');
+    out = out.replace(/\b([A-G][#b]?\d?)\s+(sus\d?|maj\d?|Maj\d?|dim|aug|add\d?)/g, '$1$2');
+    out = out.replace(/\b([A-G][#b]?\d?(?:sus|maj|Maj|add))\s+(\d+)/g, '$1$2');
+    return out;
+  }
+
   function isChordLine(line) {
-    const t = String(line || '').trim();
+    const t = normalizeSplitChords(String(line || '').trim());
     if (!t || HEBREW_RE.test(t) || SECTION_HEADER_RE.test(t) || /^\{.*\}$/.test(t)) return false;
     const tokens = t.replace(/[|]+/g, ' ').split(/\s+/).filter(Boolean);
     if (!tokens.length) return false;
@@ -1401,6 +1428,22 @@ The [C]radio re[G]minds me of my [D]home far away`
         if (CHORUS_NAME_RE.test(secM[1].trim())) { bodyOut.push('{soc}'); inChorus = true; }
         continue;
       }
+
+      // Mixed section label + inline chords anywhere on the line (e.g. "C פתיחה : Fmaj7 Dm7 C G7")
+      const labelMid = t.match(/(?:^|\s)(פתיחה|מעבר|סיום|סולו|אינטרו|אאוטרו|גשר|intro|outro|solo|bridge)\s*[:\-]?(?:\s|$)/i);
+      if (labelMid) {
+        const label = labelMid[1].trim();
+        const stripped = normalizeSplitChords(
+          t.replace(labelMid[0], ' ').replace(/[:\-]/g, ' ').trim()
+        );
+        if (stripped && isChordLine(stripped)) {
+          if (inChorus) { bodyOut.push('{eoc}'); inChorus = false; }
+          bodyOut.push(`{c: ${label}}`);
+          const toks = stripped.replace(/[|]+/g, ' ').split(/\s+/).filter(isChordToken);
+          bodyOut.push(toks.map(c => `[${c.replace(/[|,.;:]+$/g, '')}]`).join(' '));
+          continue;
+        }
+      }
       if (/\[[A-G][#b]?[^\]]*\]/.test(t) || /^\{.*\}$/.test(t)) {
         bodyOut.push(t);
         continue;
@@ -1410,10 +1453,11 @@ The [C]radio re[G]minds me of my [D]home far away`
         const nextT = nextLine.trim();
         if (nextT && !isChordLine(nextLine) && !SECTION_HEADER_RE.test(nextT) && !/^\{.*\}$/.test(nextT)) {
           // Merge chord line onto lyric line
+          const normCur = normalizeSplitChords(cur);
           const items = [];
           const re = /[^\s|]+/g;
           let m;
-          while ((m = re.exec(cur)) !== null) {
+          while ((m = re.exec(normCur)) !== null) {
             if (isChordToken(m[0])) items.push({ chord: m[0].replace(/[|,.;:]+$/g, ''), pos: m.index });
           }
           const mapped = items.map(it => {
@@ -1469,80 +1513,140 @@ The [C]radio re[G]minds me of my [D]home far away`
     return rows;
   }
 
-  function joinPdfRowText(items) {
-    if (!items.length) return '';
-    const sortedLtr = [...items].sort((a, b) => a.x - b.x);
-    const combined = sortedLtr.map(i => i.str).join('');
-    const hasHeb = HEBREW_RE.test(combined);
-
-    const segments = [];
-    for (const cur of sortedLtr) {
-      if (!cur.str) continue;
-      const last = segments[segments.length - 1];
-      if (!last) {
-        segments.push({ text: cur.str, x: cur.x, endX: cur.endX, h: cur.h });
-      } else {
-        const gap = cur.x - last.endX;
-        const wordThresh = Math.max(1.2, (cur.h || 10) * 0.12);
-        const phraseThresh = Math.max(8, (cur.h || 10) * 0.85);
-        if (hasHeb && gap > phraseThresh) {
-          segments.push({ text: cur.str, x: cur.x, endX: cur.endX, h: cur.h });
-        } else {
-          if (gap > wordThresh && !/\s$/.test(last.text) && !/^\s/.test(cur.str)) {
-            last.text += ' ';
-          }
-          last.text += cur.str;
-          last.endX = Math.max(last.endX, cur.endX);
+  function mergeAdjacentChordRuns(items) {
+    // Merge closely spaced Latin/symbol runs (like "C" + "Maj" + "7" or "F" + "#" or "D" + "m") into one chord item
+    const sorted = [...items].sort((a, b) => a.x - b.x);
+    const merged = [];
+    for (const it of sorted) {
+      const prev = merged[merged.length - 1];
+      const gap = prev ? (it.x - prev.endX) : 999;
+      const bothNonHeb = prev && !HEBREW_RE.test(prev.str) && !HEBREW_RE.test(it.str);
+      if (prev && bothNonHeb && gap < 5.5) {
+        const candidate = (prev.str.trim() + it.str.trim());
+        if (isChordToken(candidate) || /^[A-G][#b]?(?:m|maj|Maj|min|dim|aug|sus|add|M|\d)*$/.test(candidate)) {
+          prev.str = candidate;
+          prev.endX = Math.max(prev.endX, it.endX);
+          prev.w = prev.endX - prev.x;
+          continue;
         }
       }
+      merged.push({ ...it });
+    }
+    return merged;
+  }
+
+  function joinPdfRowText(items) {
+    if (!items.length) return '';
+    const hasHeb = items.some(i => HEBREW_RE.test(i.str));
+
+    if (!hasHeb) {
+      const merged = mergeAdjacentChordRuns(items);
+      let out = '';
+      for (let i = 0; i < merged.length; i++) {
+        const cur = merged[i];
+        if (!cur.str) continue;
+        if (i > 0) {
+          const prev = merged[i - 1];
+          const gap = cur.x - prev.endX;
+          const thresh = Math.max(1.2, (cur.h || 10) * 0.14);
+          if (gap > thresh && !/\s$/.test(out) && !/^\s/.test(cur.str)) out += ' ';
+        }
+        out += cur.str;
+      }
+      return normalizeSplitChords(out.replace(/\s{2,}/g, ' ').trim());
     }
 
-    if (hasHeb && segments.length > 1) {
-      segments.sort((a, b) => b.x - a.x);
+    // Hebrew row: items in PDF are laid out visually with higher X on the right -> sort right-to-left (b.x - a.x)
+    // First merge split chord tokens (e.g. "D"+"m", "F"+"#") so chord runs stay intact inside mixed lines
+    const preMerged = mergeAdjacentChordRuns(items);
+    const sortedRtl = [...preMerged].sort((a, b) => b.x - a.x);
+    let out = '';
+    for (let i = 0; i < sortedRtl.length; i++) {
+      const cur = sortedRtl[i];
+      const txt = cur.str;
+      if (!txt) continue;
+      if (i > 0) {
+        const prev = sortedRtl[i - 1];
+        const gap = prev.x - cur.endX;
+        const alreadySpaced = /\s$/.test(out) || /^\s/.test(txt);
+        const isDiacritic = /^[\u0591-\u05C7]+$/.test(txt);
+        if (!alreadySpaced && !isDiacritic && gap > 1.5) {
+          out += ' ';
+        }
+      }
+      out += txt;
     }
-    return segments.map(seg => seg.text.trim()).filter(Boolean).join(' ').replace(/\s{2,}/g, ' ').trim();
+    return normalizeSplitChords(out.replace(/\s{2,}/g, ' ').trim());
   }
 
   function detectGutter(items, pageWidth) {
-    if (items.length < 10) return null;
-    const minX = pageWidth * 0.28, maxX = pageWidth * 0.72, binSize = 2;
+    if (items.length < 12) return null;
+    const minX = pageWidth * 0.28;
+    const maxX = pageWidth * 0.72;
+    const binSize = 2;
     const bins = new Uint16Array(Math.ceil((maxX - minX) / binSize));
+
     for (const it of items) {
-      const s = Math.max(minX, it.x), e = Math.min(maxX, it.endX);
+      const s = Math.max(minX, it.x);
+      const e = Math.min(maxX, it.endX);
       if (e <= s) continue;
       const b0 = Math.floor((s - minX) / binSize);
       const b1 = Math.min(bins.length - 1, Math.floor((e - minX) / binSize));
       for (let b = b0; b <= b1; b++) bins[b]++;
     }
-    let bestS = -1, bestL = 0, curS = -1, curL = 0;
+
+    // Allow up to 1-2 stray overlapping items (e.g. a single wide chord line) in the gutter valley
+    const maxAllowed = Math.max(1, Math.min(3, Math.floor(items.length * 0.015)));
+    let bestS = -1, bestL = 0, bestSum = 999999;
+    let curS = -1, curL = 0, curSum = 0;
+
     for (let b = 0; b < bins.length; b++) {
-      if (bins[b] === 0) {
-        if (curS === -1) curS = b;
+      if (bins[b] <= maxAllowed) {
+        if (curS === -1) { curS = b; curL = 0; curSum = 0; }
         curL++;
-        if (curL > bestL) { bestL = curL; bestS = curS; }
-      } else { curS = -1; curL = 0; }
+        curSum += bins[b];
+        if (curL > bestL || (curL === bestL && curSum < bestSum)) {
+          bestL = curL;
+          bestS = curS;
+          bestSum = curSum;
+        }
+      } else {
+        curS = -1; curL = 0; curSum = 0;
+      }
     }
-    if (bestL * binSize < Math.max(18, pageWidth * 0.032)) return null;
+
+    if (bestL * binSize < Math.max(14, pageWidth * 0.024)) return null;
     const gx = minX + (bestS + bestL / 2) * binSize;
-    let l = 0, r = 0;
-    for (const it of items) ((it.x + it.endX) / 2 < gx ? l++ : r++);
-    return (l >= 5 && r >= 5) ? gx : null;
+
+    let leftCnt = 0, rightCnt = 0;
+    for (const it of items) {
+      const cx = (it.x + it.endX) / 2;
+      if (cx < gx) leftCnt++;
+      else rightCnt++;
+    }
+    const minSide = Math.max(5, Math.floor(items.length * 0.15));
+    return (leftCnt >= minSide && rightCnt >= minSide) ? gx : null;
   }
 
   function pairPdfRows(chordRow, lyricRow, isRtl) {
+    const mergedChords = mergeAdjacentChordRuns(chordRow.items);
     const chords = [];
-    for (const it of chordRow.items) {
+    for (const it of mergedChords) {
+      const normStr = normalizeSplitChords(it.str);
       const re = /\S+/g;
       let m;
-      const cw = it.str.length > 0 ? it.w / it.str.length : 5;
-      while ((m = re.exec(it.str)) !== null) {
+      const cw = normStr.length > 0 ? it.w / normStr.length : 5;
+      while ((m = re.exec(normStr)) !== null) {
         const tok = m[0].replace(/^[|]+|[|,.;:]+$/g, '').trim();
-        if (isChordToken(tok)) chords.push({ chord: tok, x: it.x + (m.index + m[0].length * 0.5) * cw });
+        if (isChordToken(tok)) {
+          chords.push({ chord: tok, x: it.x + (m.index + m[0].length * 0.5) * cw });
+        }
       }
     }
     const lyric = joinPdfRowText(lyricRow.items);
     if (!chords.length) return lyric;
     if (!lyric) return chords.map(c => `[${c.chord}]`).join(' ');
+
     const minX = Math.min(...lyricRow.items.map(i => i.x));
     const maxX = Math.max(...lyricRow.items.map(i => i.endX));
     const span = Math.max(1, maxX - minX);
@@ -1577,7 +1681,7 @@ The [C]radio re[G]minds me of my [D]home far away`
           out.push(pairPdfRows(rows[i], nextRow, isRtl));
           i++;
         } else {
-          const toks = txt.replace(/[|]+/g, ' ').split(/\s+/).filter(isChordToken);
+          const toks = normalizeSplitChords(txt).replace(/[|]+/g, ' ').split(/\s+/).filter(isChordToken);
           out.push(toks.map(c => `[${c.replace(/[|,.;:]+$/g, '')}]`).join(' '));
         }
         continue;
@@ -1588,13 +1692,15 @@ The [C]radio re[G]minds me of my [D]home far away`
     return out;
   }
 
-  async function parsePdfFileToSongData(file, colMode = 'auto') {
+  async function parsePdfFileToSongs(file, colMode = 'auto') {
     if (!window.pdfjsLib) throw new Error('PDF.js unavailable');
     const buf = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-    const allLines = [];
+    const baseName = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+
+    const songGroups = [];
     let totalChars = 0;
-    let twoColsFound = false;
+    let anyTwoCols = false;
 
     for (let p = 1; p <= pdf.numPages; p++) {
       const page = await pdf.getPage(p);
@@ -1613,58 +1719,79 @@ The [C]radio re[G]minds me of my [D]home far away`
       const isRtl = HEBREW_RE.test(items.map(i => i.str).join(' '));
       const fullRows = buildPdfRows(items);
       const maxY = Math.max(...fullRows.map(r => r.y));
-      const headerRows = [], bodyItems = [];
+      const headerRows = [];
+      const tabRows = [];
+      const bodyItems = [];
+      let pageHasNewTitle = false;
 
       for (const r of fullRows) {
         const rowTxt = joinPdfRowText(r.items);
         if (isPageNumberLine(rowTxt) || NOISE_LINES_RE.some(re => re.test(rowTxt))) continue;
-        const isTop = (p === 1 && r.y >= maxY - 75 && !isChordLine(rowTxt) &&
+
+        // Separate guitar TAB lines BEFORE column gutter detection so full-width TABs don't break 2-column layout
+        if (isTabLine(rowTxt)) {
+          tabRows.push(rowTxt);
+          continue;
+        }
+
+        const isTop = (r.y >= maxY - 78 && !isChordLine(rowTxt) &&
           (r.h >= 12.5 || /^(מילים|לחן|ביצוע|אמן|סולם)\s*:/.test(rowTxt) || rowTxt.includes(' - ')));
         if (isTop) {
-          if (isRtl && /\s+[-–—]\s+/.test(rowTxt)) {
-            const parts = rowTxt.split(/\s+[-–—]\s+/);
-            if (parts.length === 2) { headerRows.push(`${parts[1].trim()} - ${parts[0].trim()}`); continue; }
-          }
+          if (r.h >= 13.5 || rowTxt.includes(' - ')) pageHasNewTitle = true;
           headerRows.push(rowTxt);
           continue;
         }
         for (const it of r.items) bodyItems.push({ ...it, transform: [1,0,0,it.h,it.x,r.y], height: it.h, width: it.w });
       }
-      if (headerRows.length) allLines.push(...headerRows, '');
+
+      const pageLines = [];
+      if (headerRows.length) pageLines.push(...headerRows, '');
+      if (tabRows.length) pageLines.push('{c: טאב פתיחה}', '{sot}', ...tabRows, '{eot}', '');
 
       let gx = null;
       if (colMode === '2rtl') gx = detectGutter(bodyItems, pw) || (pw / 2);
       else if (colMode === 'auto') gx = detectGutter(bodyItems, pw);
 
       if (gx !== null) {
-        twoColsFound = true;
+        anyTwoCols = true;
         const leftR = buildPdfRows(bodyItems.filter(it => (it.x + it.endX) / 2 < gx));
         const rightR = buildPdfRows(bodyItems.filter(it => (it.x + it.endX) / 2 >= gx));
         if (isRtl || colMode === '2rtl') {
-          allLines.push(...processPdfCol(rightR, isRtl), '', ...processPdfCol(leftR, isRtl));
+          pageLines.push(...processPdfCol(rightR, isRtl), '', ...processPdfCol(leftR, isRtl));
         } else {
-          allLines.push(...processPdfCol(leftR, isRtl), '', ...processPdfCol(rightR, isRtl));
+          pageLines.push(...processPdfCol(leftR, isRtl), '', ...processPdfCol(rightR, isRtl));
         }
       } else {
-        allLines.push(...processPdfCol(buildPdfRows(bodyItems), isRtl));
+        pageLines.push(...processPdfCol(buildPdfRows(bodyItems), isRtl));
+      }
+
+      if (p === 1 || pageHasNewTitle || songGroups.length === 0) {
+        songGroups.push({ lines: pageLines, pageNum: p });
+      } else {
+        songGroups[songGroups.length - 1].lines.push('', ...pageLines);
       }
     }
 
     if (totalChars < 15) {
-      return { scanned: true, twoColsFound: false, title: '', artist: '', key: '', body: '' };
+      return { scanned: true, twoColsFound: false, songs: [] };
     }
 
-    const raw = allLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-    const parsed = convertRawTextToSongData(raw);
-    return {
-      scanned: false,
-      twoColsFound,
-      title: parsed.title || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim(),
-      artist: parsed.artist || '',
-      key: parsed.key || '',
-      bpm: Number(parsed.bpm) || 90,
-      body: parsed.body
-    };
+    const songs = [];
+    for (let i = 0; i < songGroups.length; i++) {
+      const raw = songGroups[i].lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (!raw) continue;
+      const parsed = convertRawTextToSongData(raw);
+      if (!parsed.body.trim()) continue;
+      songs.push({
+        title: parsed.title || (songGroups.length > 1 ? `${baseName} (עמוד ${songGroups[i].pageNum})` : baseName),
+        artist: parsed.artist || '',
+        key: parsed.key || '',
+        bpm: Number(parsed.bpm) || 90,
+        body: parsed.body
+      });
+    }
+
+    return { scanned: false, twoColsFound: anyTwoCols, songs };
   }
 
   async function handleBulkFilesImport(files) {
@@ -1690,15 +1817,15 @@ The [C]radio re[G]minds me of my [D]home far away`
       try {
         const importedEntries = [];
         if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
-          const res = await parsePdfFileToSongData(file, colMode);
+          const res = await parsePdfFileToSongs(file, colMode);
           if (res.scanned) {
             skippedScanned++;
             const row = document.createElement('div');
             row.className = 'text-amber-600';
             row.textContent = `דולג (סרוק כתמונה ללא טקסט): ${file.name}`;
             $('bulkSummaryLog').appendChild(row);
-          } else if (res.body.trim()) {
-            importedEntries.push(res);
+          } else if (res.songs.length) {
+            importedEntries.push(...res.songs);
           }
         } else {
           const text = await file.text();
@@ -1768,86 +1895,56 @@ The [C]radio re[G]minds me of my [D]home far away`
   async function extractPdfForModal(file) {
     if (!window.pdfjsLib) return showToast('ספריית PDF לא זמינה', true);
     const status = $('modalImportStatus');
-    status.textContent = 'קורא קובץ PDF ומפריד טורים ואקורדים...';
+    status.textContent = 'קורא קובץ PDF ומפריד טורים, טאבים ואקורדים...';
     status.classList.remove('hidden');
 
     try {
-      const buf = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
       const colMode = $('modalPdfColMode').value;
-      const allLines = [];
-      let totalChars = 0;
-      let twoColsFound = false;
-
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const pw = page.getViewport({ scale: 1 }).width || 595;
-        const content = await page.getTextContent();
-        const items = content.items.filter(it => it.str && it.str.trim()).map(it => {
-          const w = (typeof it.width === 'number' && it.width > 0) ? it.width : (it.str.length * 5);
-          return {
-            str: it.str, transform: it.transform, x: it.transform[4], y: it.transform[5],
-            h: Math.abs(it.height || it.transform[3] || 11), w, endX: it.transform[4] + w, height: it.height
-          };
-        });
-        totalChars += items.reduce((a, b) => a + b.str.trim().length, 0);
-        if (!items.length) continue;
-
-        const isRtl = HEBREW_RE.test(items.map(i => i.str).join(' '));
-        const fullRows = buildPdfRows(items);
-        const maxY = Math.max(...fullRows.map(r => r.y));
-        const headerRows = [], bodyItems = [];
-
-        for (const r of fullRows) {
-          const rowTxt = joinPdfRowText(r.items);
-          if (isPageNumberLine(rowTxt) || NOISE_LINES_RE.some(re => re.test(rowTxt))) continue;
-          const isTop = (p === 1 && r.y >= maxY - 75 && !isChordLine(rowTxt) &&
-            (r.h >= 12.5 || /^(מילים|לחן|ביצוע|אמן|סולם)\s*:/.test(rowTxt) || rowTxt.includes(' - ')));
-          if (isTop) {
-            if (isRtl && /\s+[-–—]\s+/.test(rowTxt)) {
-              const parts = rowTxt.split(/\s+[-–—]\s+/);
-              if (parts.length === 2) { headerRows.push(`${parts[1].trim()} - ${parts[0].trim()}`); continue; }
-            }
-            headerRows.push(rowTxt);
-            continue;
-          }
-          for (const it of r.items) bodyItems.push({ ...it, transform: [1,0,0,it.h,it.x,r.y], height: it.h, width: it.w });
-        }
-        if (headerRows.length) allLines.push(...headerRows, '');
-
-        let gx = null;
-        if (colMode === '2rtl') gx = detectGutter(bodyItems, pw) || (pw / 2);
-        else if (colMode === 'auto') gx = detectGutter(bodyItems, pw);
-
-        if (gx !== null) {
-          twoColsFound = true;
-          const leftR = buildPdfRows(bodyItems.filter(it => (it.x + it.endX) / 2 < gx));
-          const rightR = buildPdfRows(bodyItems.filter(it => (it.x + it.endX) / 2 >= gx));
-          if (isRtl || colMode === '2rtl') {
-            allLines.push(...processPdfCol(rightR, isRtl), '', ...processPdfCol(leftR, isRtl));
-          } else {
-            allLines.push(...processPdfCol(leftR, isRtl), '', ...processPdfCol(rightR, isRtl));
-          }
-        } else {
-          allLines.push(...processPdfCol(buildPdfRows(bodyItems), isRtl));
-        }
-      }
-
-      if (totalChars < 15) {
+      const res = await parsePdfFileToSongs(file, colMode);
+      if (res.scanned || !res.songs.length) {
         status.textContent = 'קובץ זה הוא תמונה סרוקה ללא שכבת טקסט — הדבק את השיר מאתר אקורדים והמר כאן.';
         return;
       }
 
-      const raw = allLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
-      const parsed = convertRawTextToSongData(raw);
-      $('editTitle').value = parsed.title || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
-      $('editArtist').value = parsed.artist || '';
-      $('editKey').value = parsed.key || '';
-      $('editBody').value = state.editorMode === 'visual' ? chordProToVisual(parsed.body) : parsed.body;
+      if (res.songs.length > 1) {
+        // Multi-song PDF: add songs 2..N directly to library and load song #1 in the editor
+        for (let i = 1; i < res.songs.length; i++) {
+          const entry = res.songs[i];
+          const dir = HEBREW_RE.test((entry.title || '') + ' ' + (entry.body || '')) ? 'rtl' : 'ltr';
+          state.songs.unshift({
+            id: 'song_' + Date.now() + '_' + i,
+            title: entry.title,
+            artist: entry.artist,
+            key: entry.key,
+            transpose: 0,
+            capo: 0,
+            bpm: entry.bpm || 90,
+            scrollSpeed: 28,
+            dir,
+            tags: ['שירה בציבור'],
+            notes: '',
+            drawings: [],
+            body: entry.body
+          });
+        }
+        persistState();
+        renderSidebar();
+      }
+
+      const first = res.songs[0];
+      $('editTitle').value = first.title;
+      $('editArtist').value = first.artist;
+      $('editKey').value = first.key;
+      $('editBody').value = state.editorMode === 'visual' ? chordProToVisual(first.body) : first.body;
       renderModalLivePreview();
-      status.textContent = twoColsFound
-        ? 'ה-PDF יובא בהצלחה והופרד משני טורים לרצף אחד נקי.'
-        : 'ה-PDF יובא והומר ל-ChordPro בהצלחה.';
+
+      if (res.songs.length > 1) {
+        status.textContent = `זוהו ${res.songs.length} שירים נפרדים בקובץ! ${res.songs.length - 1} כבר נוספו לספרייה והשיר הראשון פתוח כאן לבדיקה ושמירה.`;
+      } else {
+        status.textContent = res.twoColsFound
+          ? 'ה-PDF יובא בהצלחה והופרד משני טורים לרצף אחד נקי.'
+          : 'ה-PDF יובא והומר ל-ChordPro בהצלחה.';
+      }
     } catch (e) {
       status.textContent = 'שגיאה בקריאת ה-PDF. בדוק שהקובץ אינו מוגן בסיסמה.';
     }
@@ -2195,6 +2292,23 @@ The [C]radio re[G]minds me of my [D]home far away`
         lbl.setAttribute('dir', HEBREW_RE.test(cM[1]) ? 'rtl' : dir);
         lbl.textContent = cM[1].trim();
         blockEl.appendChild(lbl);
+        continue;
+      }
+      if (/^\{(sot|start_of_tab)\}$/i.test(t)) {
+        flushBlock();
+        blockEl = document.createElement('pre');
+        blockEl.className = 'song-block mono-code text-xs sm:text-sm overflow-x-auto p-3 rounded-xl surface-muted border leading-snug';
+        blockEl.setAttribute('dir', 'ltr');
+        blockEl.dataset.isTabBlock = '1';
+        continue;
+      }
+      if (/^\{(eot|end_of_tab)\}$/i.test(t)) {
+        flushBlock();
+        blockEl = createBlockEl(inChorus);
+        continue;
+      }
+      if (blockEl.dataset && blockEl.dataset.isTabBlock === '1') {
+        blockEl.textContent += (blockEl.textContent ? '\n' : '') + rawLine;
         continue;
       }
       if (/^\{.*\}$/.test(t)) continue;
