@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="שירה לייב" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAD7ElEQVR42u3dMU4jQRCFYdMakZIgITlxzom4ik/AVbiWEyJOQAIx0rIGMT09/er74112u+qfNzXdY3Nz9/D4cQBCaEoAQgOEBggNEBqEBggNEBogNEBoEBogNEBogNAAoUFogNAAoQFCA4RGCZbUhb0+X3T3CsfzKW5NNymf+iYwwacXmsTknl5oEpM7QmgiE/snNDIjqQ+7TmgiS+uYhCaztI5IaCJL65iEJrO0jhGazKSOEZrMpI4RmsykjhGazKSOEZrMpO7BkG27UYtNfF1Szb+yJDexssDXapF6h9w8obcoJJHr9mNToXsXj8h6EzFyEHm9Gs4+irTZE4DMc9RzqwulkRlJUi8KjqQRpHtCr10QMs8dHr0vkFa5uMiru29OQhRdhV7z9iKdc1K659jRqhUT2X1oioikfnQT2uuhGOFHkwZI6otdDkTRpACS+tPl6Nv8PJa3l/df/fn7p9thc/TaF0Zz9SOpT4u21EniChCasIQGYQldcH6uIOzxfNrVJoCEJquEJiz2ipNCEBogNEBogNAgNEBogNAAoYEf4qRwcv71cn7lU05CTygsCE1YQoOwhCYuhmKXA4QGCA0QGiA0CA0QGiA0QGiA0CA0QGiA0AChAUKD0AChAUIDhAa+xWcKQ/AbByR0jMh/lTnpYpDQEvnLz5v90+sSmsxRaU1oMkdJTWgyR0lNaDJHSU1oREFoRGHbboJb7Mj/19vL+1RbeRL64HBCQkvk//48X60roaNu49Ka0HEzKakJHfeAtda/NXKEmW18amSW1BIaIDRmu/XPuFtTRujRhxOzCTbr1qOEltQxMhOa1FEyHw7e5Zhe6oStQUJjNbHTjumXSo0f9WC49dx7bZ3J75pIaDN2FB4KQWjJJS0J/UNeny8xglWQuXe/JPQOH9JA6KmFI/M4Su9yOJyQ0JFz2f3T7Z9k/OvfNz/vPKGP59MuF/ubhK18OLEVx/Opzsjx+nzpsmDjQ246l34ohBlaCmD3fekm9MhxATXn5ylGDimtH3EzNKn1YRdCr3lbIXWOzD3HUbsciGIqoaW0ug8Xeu3bC6nnlrn37tcyc5FtDUrlISNHL/Gk9VwybxFAm83QpCbzFixJTTCCCIabu4fHj7TCEbtuPzYXess0IHa9HiyVmlZZ8CrPGkMS2sNcDUYESKu0WOT3t1VcNHL72iovHnn9bIqApD42xUBS/5qiIKlvw7btrmFbj8jTJ7S0JnNsQktrIkcltLTWh9iEltZEjhWa3CSOFZrcJI4VmuCeTaKFRk18cxIIDRAaIDRAaBAaIDRAaIDQAKFBaIDQAKEBQgOEBqEBQgOEBggNfMsnXoikWiEp7QwAAAAASUVORK5CYII=" />
+  <title>שירה לייב — ניהול וביצוע ערבי שירה בציבור</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+    :root {
+      --font-sans: 'Heebo', 'Assistant', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      margin: 0;
+      overflow: hidden;
+      height: 100dvh;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .mono-code {
+      font-family: var(--font-mono);
+      font-variant-ligatures: none;
+    }
+
+    /* Stage Themes */
+    body.stage-dark {
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    body.stage-dark .surface-panel {
+      background-color: #111827;
+      border-color: #1f2937;
+      color: #f1f5f9;
+    }
+    body.stage-dark .surface-muted {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.stage-dark .stage-paper {
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    body.stage-light .surface-panel {
+      background-color: #ffffff;
+      border-color: #e2e8f0;
+      color: #0f172a;
+    }
+    body.stage-light .surface-muted {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+    body.stage-light .stage-paper {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    /* Song Sheet Typography & RTL/LTR Alignment */
+    .sheet-content {
+      position: relative;
+      z-index: 1;
+    }
+    .sheet-content.two-columns {
+      column-count: 2;
+      column-gap: 2.5rem;
+      column-rule: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    @media (max-width: 768px) {
+      .sheet-content.two-columns {
+        column-count: 1;
+      }
+    }
+
+    .song-block {
+      break-inside: avoid;
+      margin-bottom: 1.15rem;
+    }
+
+    .song-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      row-gap: 0.4rem;
+      margin-bottom: 0.55rem;
+      line-height: 1.35;
+    }
+    .song-line[dir="rtl"] {
+      direction: rtl;
+      text-align: right;
+      justify-content: flex-start;
+    }
+    .song-line[dir="ltr"] {
+      direction: ltr;
+      text-align: left;
+      justify-content: flex-start;
+    }
+
+    .chord-pair {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      vertical-align: bottom;
+    }
+
+    .chord-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.86em;
+      line-height: 1.15;
+      min-height: 1.18em;
+      direction: ltr;
+      unicode-bidi: isolate;
+      white-space: pre;
+      padding-inline-end: 0.38rem;
+      cursor: pointer;
+    }
+    body.stage-light .chord-tag { color: #b45309; }
+    body.stage-dark .chord-tag { color: #fbbf24; }
+    .hide-chords .chord-tag { display: none; }
+
+    .lyric-seg {
+      white-space: pre-wrap;
+      line-height: 1.32;
+      min-height: 1.32em;
+      display: inline-block;
+    }
+
+    .section-label {
+      font-weight: 800;
+      font-size: 0.92em;
+      letter-spacing: 0.01em;
+      margin-bottom: 0.45rem;
+      padding-inline-start: 0.55rem;
+      border-inline-start: 3px solid #f59e0b;
+      opacity: 0.9;
+    }
+
+    .chorus-box {
+      padding: 0.6rem 0.85rem;
+      border-inline-start: 3.5px solid #f59e0b;
+      border-radius: 0.5rem;
+    }
+    body.stage-light .chorus-box { background-color: #fffbeb; }
+    body.stage-dark .chorus-box { background-color: rgba(245, 158, 11, 0.1); }
+
+    /* Drawing Canvas Overlay */
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      touch-action: none;
+    }
+    #drawCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* Metronome pulse */
+    .metro-pulse {
+      transition: transform 0.08s ease, background-color 0.08s ease;
+    }
+    .metro-pulse.beat-strong {
+      transform: scale(1.35);
+      background-color: #f59e0b !important;
+    }
+    .metro-pulse.beat-weak {
+      transform: scale(1.18);
+      background-color: #38bdf8 !important;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body class="stage-light flex flex-col">
+
+  <!-- TOP PERFORMANCE BAR -->
+  <header class="surface-panel border-b px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="btnToggleSidebar" class="p-2 rounded-xl surface-muted border hover:opacity-90 transition shrink-0" title="ספריית שירים וסטים">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+
+      <button id="btnQuickSearch" class="p-2 rounded-xl surface-muted border hover:opacity-90 transition shrink-0 flex items-center gap-1.5 text-xs font-semibold" title="קפיצה מהירה לשיר מבקשת קהל (/)">
+        <i data-lucide="search" class="w-4 h-4 text-amber-500"></i>
+        <span class="hidden sm:inline">בקשת קהל</span>
+      </button>
+
+      <button id="btnReturnToSet" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0 items-center gap-1">
+        <i data-lucide="corner-up-right" class="w-3.5 h-3.5"></i>
+        חזור לסט
+      </button>
+    </div>
+
+    <!-- Active Song Center Info & Set Navigation -->
+    <div class="flex items-center gap-2 min-w-0 flex-1 justify-center">
+      <button id="btnPrevSong" class="p-1.5 rounded-lg surface-muted border disabled:opacity-30 shrink-0" title="שיר קודם">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+      <div class="text-center min-w-0 px-1">
+        <div class="flex items-center justify-center gap-2">
+          <span id="topSongTitle" class="font-extrabold text-sm sm:text-base truncate">שירה לייב</span>
+          <span id="topSetCounter" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 font-bold shrink-0"></span>
+        </div>
+        <div id="topSongMeta" class="text-[11px] opacity-70 truncate"></div>
+      </div>
+      <button id="btnNextSong" class="p-1.5 rounded-lg surface-muted border disabled:opacity-30 shrink-0" title="שיר הבא">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Right Quick Actions -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnOpenImport" class="px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="הוסף או ייבא שיר">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span class="hidden md:inline">שיר חדש / ייבוא</span>
+      </button>
+      <button id="btnEditSong" class="px-2.5 py-2 rounded-xl surface-muted border hover:opacity-90 transition flex items-center gap-1.5 text-xs font-bold" title="ערוך ותקן טקסט ואקורדים ידנית">
+        <i data-lucide="pencil" class="w-4 h-4 text-amber-600"></i>
+        <span class="hidden sm:inline">ערוך שיר</span>
+      </button>
+      <button id="btnCrowdMode" class="p-2 rounded-xl surface-muted border hover:opacity-90 transition" title="מצב הקרנת מילים לקהל">
+        <i data-lucide="tv" class="w-4 h-4"></i>
+      </button>
+      <button id="btnBackupModal" class="p-2 rounded-xl surface-muted border hover:opacity-90 transition" title="גיבוי, פדאל והגדרות">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN BODY: SIDEBAR + STAGE -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- SIDEBAR (Songs Library & Setlists) -->
+    <aside id="sidebar" class="surface-panel border-l w-80 max-w-[85vw] flex flex-col shrink-0 z-20 transition-all duration-200 absolute md:relative inset-y-0 right-0 shadow-xl md:shadow-none">
+      <!-- Sidebar Tabs -->
+      <div class="p-2 border-b border-inherit flex gap-1">
+        <button data-side-tab="songs" class="side-tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 flex items-center justify-center gap-1.5">
+          <i data-lucide="music" class="w-3.5 h-3.5"></i>
+          כל השירים (<span id="totalSongsCount">0</span>)
+        </button>
+        <button data-side-tab="sets" class="side-tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold surface-muted flex items-center justify-center gap-1.5">
+          <i data-lucide="list-music" class="w-3.5 h-3.5"></i>
+          סטים (<span id="totalSetsCount">0</span>)
+        </button>
+      </div>
+
+      <!-- Tab: All Songs -->
+      <div id="side-songs" class="flex-1 flex flex-col overflow-hidden">
+        <div class="p-2.5 space-y-2 border-b border-inherit">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 opacity-50 absolute right-2.5 top-2.5"></i>
+            <input id="sidebarSearch" type="text" placeholder="חפש שיר, זמר, תגית או מילה..." class="w-full pr-8 pl-2.5 py-2 text-xs rounded-xl surface-muted border outline-none focus:border-amber-500" />
+          </div>
+          <div class="flex gap-1.5">
+            <select id="filterLang" class="flex-1 text-xs rounded-lg surface-muted border px-2 py-1.5 outline-none">
+              <option value="all">כל השפות</option>
+              <option value="rtl">עברית</option>
+              <option value="ltr">אנגלית</option>
+            </select>
+            <select id="filterTag" class="flex-1 text-xs rounded-lg surface-muted border px-2 py-1.5 outline-none">
+              <option value="all">כל התגיות</option>
+            </select>
+          </div>
+        </div>
+        <div id="songsListContainer" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+      </div>
+
+      <!-- Tab: Setlists -->
+      <div id="side-sets" class="hidden flex-1 flex-col overflow-hidden">
+        <div class="p-2.5 border-b border-inherit flex gap-1.5">
+          <input id="newSetNameInput" type="text" placeholder="שם סט חדש (למשל: ערב שישי)..." class="flex-1 px-2.5 py-1.5 text-xs rounded-xl surface-muted border outline-none focus:border-amber-500" />
+          <button id="btnCreateSet" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shrink-0">צור</button>
+        </div>
+        <div id="setsListContainer" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+      </div>
+    </aside>
+
+    <!-- STAGE VIEWPORT -->
+    <main class="flex-1 flex flex-col overflow-hidden relative">
+
+      <!-- Optional Expandable Performance Notes Banner -->
+      <div id="notesPanel" class="hidden surface-panel border-b px-4 py-2.5 z-10">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-amber-600 shrink-0">
+            <i data-lucide="sticky-note" class="w-4 h-4"></i>
+            הערות ביצוע:
+          </div>
+          <input id="songNotesInput" type="text" placeholder="למשל: פתיחה פעמיים, פריטת קומזיץ, מודולציה בחצי טון בפזמון האחרון..." class="flex-1 w-full text-xs sm:text-sm rounded-lg surface-muted border px-3 py-1.5 outline-none focus:border-amber-500" />
+          <button id="btnCloseNotes" class="text-xs opacity-60 hover:opacity-100 px-2 py-1">סגור</button>
+        </div>
+      </div>
+
+      <!-- Optional Expandable Guitar Chord Diagrams Strip -->
+      <div id="chordsPanel" class="hidden surface-panel border-b px-4 py-2.5 z-10">
+        <div class="max-w-5xl mx-auto">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="guitar" class="w-4 h-4 text-amber-500"></i>
+              דיאגרמות אקורדים לשיר (לחיצה על אקורד משמיעה פריטה)
+            </span>
+            <span id="chordsCapoHint" class="text-[11px] opacity-75"></span>
+          </div>
+          <div id="chordsGrid" class="flex gap-2.5 overflow-x-auto pb-1" dir="ltr"></div>
+        </div>
+      </div>
+
+      <!-- Optional Drawing Toolbar (Apple Pencil / Touch Annotations) -->
+      <div id="drawToolbar" class="hidden surface-panel border-b px-4 py-2 z-20">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-600 flex items-center gap-1">
+              <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+              מצב עט פעיל
+            </span>
+            <button data-pen-color="#ef4444" class="pen-color-btn w-6 h-6 rounded-full bg-red-500 ring-2 ring-offset-1 ring-amber-500" title="אדום"></button>
+            <button data-pen-color="#3b82f6" class="pen-color-btn w-6 h-6 rounded-full bg-blue-500" title="כחול"></button>
+            <button data-pen-color="#10b981" class="pen-color-btn w-6 h-6 rounded-full bg-emerald-500" title="ירוק"></button>
+            <button data-pen-color="rgba(250, 204, 21, 0.45)" class="pen-color-btn w-6 h-6 rounded-full bg-yellow-300 border border-yellow-500" title="מרקר צהוב"></button>
+            <select id="penSizeSelect" class="rounded-lg surface-muted border px-2 py-1 text-xs outline-none">
+              <option value="2.5">דק</option>
+              <option value="5" selected>בינוני</option>
+              <option value="14">מרקר עבה</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnDrawUndo" class="px-2.5 py-1 rounded-lg surface-muted border hover:opacity-90">בטל קו</button>
+            <button id="btnDrawClear" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 hover:bg-rose-500/25 font-semibold">נקה הכל</button>
+            <button id="btnDrawDone" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">סיום כתיבה</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCROLLABLE SONG PAPER -->
+      <div id="stageScroller" class="stage-paper flex-1 overflow-y-auto relative">
+        <div id="stageSheetWrapper" class="max-w-5xl mx-auto px-5 sm:px-9 py-6 sm:py-8 min-h-full relative">
+          <!-- Freehand Canvas Overlay -->
+          <canvas id="drawCanvas"></canvas>
+
+          <!-- Song Title Header -->
+          <div id="sheetHeader" class="border-b border-slate-300/40 pb-3.5 mb-5 relative z-[1]">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h1 id="sheetTitle" class="text-2xl sm:text-3xl font-extrabold leading-tight"></h1>
+                <div id="sheetArtist" class="text-sm sm:text-base opacity-75 mt-0.5 font-medium"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span id="sheetKeyPill" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-700 mono-code" dir="ltr"></span>
+                <span id="sheetCapoPill" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600"></span>
+                <span id="sheetBpmPill" class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 mono-code" dir="ltr"></span>
+              </div>
+            </div>
+            <div id="sheetInlineNote" class="hidden mt-2.5 text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 font-medium"></div>
+          </div>
+
+          <!-- Song Lyrics + Chords -->
+          <div id="sheetBody" class="sheet-content" style="font-size: 19px;"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM LIVE STAGE CONTROLS DOCK -->
+      <footer class="surface-panel border-t px-3 py-2 shrink-0 z-30">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+
+          <!-- Group 1: Key, Transpose & Capo -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center surface-muted border rounded-xl overflow-hidden" dir="ltr" title="שינוי סולם בחצאי טון">
+              <button id="btnTransDown" class="px-2.5 py-1.5 text-xs font-bold hover:bg-amber-500/20">-</button>
+              <span id="lblTranspose" class="px-2 py-1.5 text-xs font-mono font-bold min-w-[2.6rem] text-center">0</span>
+              <button id="btnTransUp" class="px-2.5 py-1.5 text-xs font-bold hover:bg-amber-500/20">+</button>
+            </div>
+            <button id="btnFlatSharp" class="px-2 py-1.5 rounded-xl surface-muted border text-xs font-mono font-bold" title="החלף דיאזים ובמולים">#</button>
+            <select id="capoSelect" class="rounded-xl surface-muted border px-2 py-1.5 text-xs font-semibold outline-none" title="בחר קאפו — האקורדים המוצגים יתאימו לצורת הנגינה">
+              <option value="0">ללא קאפו</option>
+              <option value="1">קאפו 1</option>
+              <option value="2">קאפו 2</option>
+              <option value="3">קאפו 3</option>
+              <option value="4">קאפו 4</option>
+              <option value="5">קאפו 5</option>
+              <option value="6">קאפו 6</option>
+              <option value="7">קאפו 7</option>
+            </select>
+            <button id="btnSaveKeyPref" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 text-xs font-bold transition flex items-center gap-1" title="שמור את הסולם והקאפו הנוכחיים כברירת המחדל לשיר זה">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span class="hidden xl:inline">שמור סולם</span>
+            </button>
+          </div>
+
+          <!-- Group 2: Auto-Scroll & Metronome -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 surface-muted border rounded-xl px-2 py-1">
+              <button id="btnAutoScroll" class="px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold flex items-center gap-1" title="גלילה אוטומטית">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span id="lblScrollState" class="hidden sm:inline">גלילה</span>
+              </button>
+              <input id="scrollSpeedRange" type="range" min="8" max="90" value="28" class="w-16 sm:w-20 accent-amber-500 cursor-pointer" title="מהירות גלילה" />
+            </div>
+
+            <div class="flex items-center gap-1.5 surface-muted border rounded-xl px-2 py-1">
+              <button id="btnMetronome" class="p-1 rounded-lg hover:bg-amber-500/20 flex items-center gap-1 text-xs font-bold" title="מטרונום">
+                <span id="metroDot" class="metro-pulse w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>
+                <span id="lblBpm" class="font-mono">90</span>
+              </button>
+              <button id="btnTapTempo" class="px-1.5 py-0.5 rounded bg-slate-500/15 hover:bg-slate-500/25 text-[11px] font-bold" title="הקש בקצב השיר">קצב</button>
+              <select id="timeSigSelect" class="bg-transparent text-[11px] font-mono font-bold outline-none" title="משקל">
+                <option value="4">4/4</option>
+                <option value="3">3/4</option>
+                <option value="6">6/8</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Group 3: Display, Diagrams, Notes, Pencil -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btnToggleChordsPanel" class="p-2 rounded-xl surface-muted border hover:opacity-90 text-xs font-semibold flex items-center gap-1" title="דיאגרמות אקורדים לגיטרה">
+              <i data-lucide="guitar" class="w-4 h-4"></i>
+            </button>
+            <button id="btnToggleNotes" class="p-2 rounded-xl surface-muted border hover:opacity-90" title="הערות ביצוע אישיות">
+              <i data-lucide="sticky-note" class="w-4 h-4"></i>
+            </button>
+            <button id="btnToggleDraw" class="p-2 rounded-xl surface-muted border hover:opacity-90" title="הערות בכתב יד עם עט">
+              <i data-lucide="pen-tool" class="w-4 h-4"></i>
+            </button>
+            <button id="btnToggleCols" class="p-2 rounded-xl surface-muted border hover:opacity-90" title="טור אחד / שני טורים">
+              <i data-lucide="columns-2" class="w-4 h-4"></i>
+            </button>
+            <div class="flex items-center surface-muted border rounded-xl overflow-hidden">
+              <button id="btnFontMinus" class="px-2 py-1.5 text-xs font-bold hover:bg-amber-500/20" title="הקטן גופן">א-</button>
+              <button id="btnFontPlus" class="px-2 py-1.5 text-xs font-bold hover:bg-amber-500/20 border-r border-inherit" title="הגדל גופן">א+</button>
+            </div>
+            <button id="btnThemeToggle" class="p-2 rounded-xl surface-muted border hover:opacity-90" title="מצב תצוגה כהה / בהיר">
+              <i data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODAL: QUICK SEARCH (Audience Request Jump) -->
+  <div id="quickSearchModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-start justify-center pt-16 p-4">
+    <div class="surface-panel rounded-2xl border shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="p-3 border-b border-inherit flex items-center gap-2">
+        <i data-lucide="search" class="w-5 h-5 text-amber-500 shrink-0"></i>
+        <input id="quickSearchInput" type="text" placeholder="הקלד שם שיר, אמן או שורה מהשיר..." class="flex-1 bg-transparent text-base outline-none font-medium" />
+        <button id="btnCloseQuickSearch" class="p-1.5 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="quickSearchResults" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT / EDIT SONG -->
+  <div id="importEditModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="surface-panel rounded-2xl border shadow-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-inherit flex items-center justify-between gap-2">
+        <h2 id="modalEditorTitle" class="text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="file-plus-2" class="w-5 h-5 text-amber-500"></i>
+          הוספה וייבוא שיר חדש
+        </h2>
+        <button id="btnCloseImportModal" class="p-1.5 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <!-- Import Source Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div id="modalPdfDrop" class="border-2 border-dashed border-slate-400/50 hover:border-amber-500 rounded-xl p-3 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="file-up" class="w-5 h-5 text-amber-500"></i>
+            <span class="text-xs font-bold">ייבוא קובץ PDF</span>
+            <span class="text-[11px] opacity-65">זיהוי אוטומטי של טור 1 או 2 טורים</span>
+            <input id="modalPdfInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+          </div>
+
+          <label class="border-2 border-dashed border-slate-400/50 hover:border-amber-500 rounded-xl p-3 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="globe" class="w-5 h-5 text-sky-500"></i>
+            <span class="text-xs font-bold">ייבוא דף HTML / TXT / PRO</span>
+            <span class="text-[11px] opacity-65">קובץ שמור משירונט, Tab4U או SongbookPro</span>
+            <input id="modalTextFileInput" type="file" accept=".html,.htm,.txt,.pro,.cho,.crd,.chordpro" class="hidden" />
+          </label>
+
+          <div class="surface-muted border rounded-xl p-3 flex flex-col justify-between gap-1.5">
+            <label class="text-xs font-bold">פריסת PDF / כיוון:</label>
+            <select id="modalPdfColMode" class="w-full text-xs rounded-lg surface-panel border px-2 py-1 outline-none">
+              <option value="auto">PDF: זיהוי אוטומטי (1/2 טורים)</option>
+              <option value="2rtl">PDF: שני טורים עברית (ימין לשמאל)</option>
+              <option value="1">PDF: טור אחד</option>
+            </select>
+            <button id="btnConvertPasted" class="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition">
+              המר טקסט מודבק ל-ChordPro
+            </button>
+          </div>
+        </div>
+
+        <div id="modalImportStatus" class="hidden rounded-xl px-3 py-2 text-xs font-medium bg-emerald-500/15 text-emerald-700 border border-emerald-500/30"></div>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-xs opacity-75 mb-1">שם השיר</label>
+            <input id="editTitle" type="text" class="w-full text-sm rounded-xl surface-muted border px-3 py-1.5 outline-none focus:border-amber-500" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs opacity-75 mb-1 flex items-center justify-between">
+              <span>זמר / מבצע</span>
+              <button id="btnModalSwapTA" type="button" class="text-[11px] text-amber-600 hover:underline font-bold">החלף שיר/זמר</button>
+            </label>
+            <input id="editArtist" type="text" class="w-full text-sm rounded-xl surface-muted border px-3 py-1.5 outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs opacity-75 mb-1">סולם</label>
+            <input id="editKey" type="text" placeholder="Am" dir="ltr" class="w-full text-sm rounded-xl surface-muted border px-3 py-1.5 outline-none focus:border-amber-500 mono-code" />
+          </div>
+          <div>
+            <label class="block text-xs opacity-75 mb-1">קצב BPM</label>
+            <input id="editBpm" type="number" min="40" max="220" placeholder="90" class="w-full text-sm rounded-xl surface-muted border px-3 py-1.5 outline-none focus:border-amber-500" />
+          </div>
+          <div class="col-span-2 sm:col-span-3">
+            <label class="block text-xs opacity-75 mb-1">תגיות (מופרדות בפסיק)</label>
+            <input id="editTags" type="text" placeholder="שירה בציבור, אריק איינשטיין, שקט" class="w-full text-xs rounded-xl surface-muted border px-3 py-1.5 outline-none focus:border-amber-500" />
+          </div>
+          <div class="col-span-2 sm:col-span-3">
+            <label class="block text-xs opacity-75 mb-1">כיוון השיר</label>
+            <select id="editDir" class="w-full text-xs rounded-xl surface-muted border px-3 py-1.5 outline-none">
+              <option value="auto">זיהוי אוטומטי</option>
+              <option value="rtl">עברית (ימין לשמאל)</option>
+              <option value="ltr">אנגלית (שמאל לימין)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lyrics + Chords Editor with Mode Toggle & Live Preview -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 surface-muted border rounded-xl p-1">
+              <button id="btnModeVisualEdit" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+                עריכה נוחה (אקורדים מעל מילים)
+              </button>
+              <button id="btnModeChordProEdit" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold opacity-75 hover:opacity-100 transition">
+                עריכת קוד ChordPro
+              </button>
+            </div>
+            <span id="editorModeHint" class="text-[11px] opacity-70">הזז אקורדים ברווחים או תקן מילים בחופשיות — התצוגה מתעדכנת בזמן אמת</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <textarea id="editBody" rows="13" placeholder="הדבק כאן שיר משירונט, Tab4U או Ultimate Guitar ולחץ על 'המר טקסט מודבק'..." class="w-full rounded-xl surface-muted border p-3 text-xs sm:text-sm mono-code leading-relaxed outline-none focus:border-amber-500 resize-y"></textarea>
+
+            <div class="rounded-xl border border-slate-300/60 stage-paper p-3.5 overflow-y-auto max-h-[340px]">
+              <div class="text-[11px] font-bold opacity-60 pb-2 mb-2 border-b border-slate-300/40 flex items-center justify-between">
+                <span>תצוגה מקדימה חיה של התיקון</span>
+                <span id="modalPreviewDir" class="font-mono">RTL</span>
+              </div>
+              <div id="modalLivePreview" class="text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-inherit flex flex-wrap items-center justify-between gap-2">
+        <button id="btnDeleteCurrentSong" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 text-xs font-bold">מחק שיר</button>
+        <div class="flex items-center gap-2 mr-auto">
+          <button id="btnCancelEdit" class="px-4 py-2 rounded-xl surface-muted border text-xs font-semibold">ביטול</button>
+          <button id="btnSaveSong" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold shadow-sm">שמור לספרייה ופתח על הבמה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CROWD LYRICS PROJECTION -->
+  <div id="crowdModal" class="fixed inset-0 bg-slate-950 text-white z-50 hidden flex-col">
+    <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <div id="crowdTitle" class="text-xl font-extrabold text-amber-400"></div>
+        <div id="crowdArtist" class="text-xs text-slate-400"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnCrowdFontDown" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-bold">א-</button>
+        <button id="btnCrowdFontUp" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-bold">א+</button>
+        <button id="btnCloseCrowd" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">סגור מסך קהל</button>
+      </div>
+    </div>
+    <div id="crowdBody" class="flex-1 overflow-y-auto px-8 py-8 max-w-4xl mx-auto w-full leading-relaxed space-y-4" style="font-size: 30px;"></div>
+  </div>
+
+  <!-- MODAL: BACKUP, EXPORT & PEDAL SETTINGS -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="surface-panel rounded-2xl border shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-inherit flex items-center justify-between">
+        <h3 class="text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-500"></i>
+          הגדרות פדאל, גיבוי וייצוא
+        </h3>
+        <button id="btnCloseSettings" class="p-1.5 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <label class="font-bold block">פעולת פדאל בלוטות' (PageUp / PageDown / חיצים):</label>
+          <select id="pedalModeSelect" class="w-full rounded-xl surface-muted border px-3 py-2 outline-none">
+            <option value="scroll">גלילה חצי עמוד למטה / למעלה</option>
+            <option value="song">מעבר לשיר הבא / שיר קודם</option>
+            <option value="autoscroll">הפעלה ועצירה של גלילה אוטומטית</option>
+          </select>
+          <p class="text-[11px] opacity-70">מתאים לפדאלים כמו AirTurn, PageFlip ו-Donner במצב מקלדת.</p>
+        </div>
+
+        <div class="border-t border-inherit pt-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold">השאר מסך אייפד דלוק על הבמה</div>
+              <div id="wakeLockStatus" class="text-[11px] opacity-70">מונע כיבוי אוטומטי בזמן נגינה</div>
+            </div>
+            <label class="inline-flex items-center cursor-pointer">
+              <input id="wakeLockToggle" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
+            </label>
+          </div>
+          <div id="offlineReadyBadge" class="text-[11px] px-2.5 py-1.5 rounded-lg surface-muted border">
+            מצב רשת: בודק זמינות...
+          </div>
+        </div>
+
+        <div class="border-t border-inherit pt-4 space-y-2">
+          <div class="font-bold">גיבוי ושחזור ספרייה מלאה (כולל סטים, סולמות וכתב יד):</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnExportBackup" class="py-2 px-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold flex items-center justify-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
+              הורד גיבוי JSON
+            </button>
+            <label class="py-2 px-3 rounded-xl surface-muted border hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              שחזר מגיבוי
+              <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <button id="btnExportCurrentPro" class="w-full py-2 px-3 rounded-xl surface-muted border hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="file-code" class="w-4 h-4 text-amber-600"></i>
+            ייצא שיר נוכחי כקובץ ChordPro (.pro)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD SONG TO SETLIST -->
+  <div id="addToSetModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="surface-panel rounded-2xl border shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="px-4 py-3 border-b border-inherit flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">הוסף שיר לסט</h3>
+        <button id="btnCloseAddToSet" class="p-1 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="addToSetList" class="p-3 space-y-1.5 max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-all duration-200 z-50 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  if (window.pdfjsLib) {
+    try {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    } catch (e) {}
+  }
+
+  // ==================== MUSIC THEORY & CHORD SHAPES ====================
+  const NOTES_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const NOTES_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+  const NOTE_INDEX = {
+    'C':0,'B#':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'Fb':4,
+    'F':5,'E#':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11,'Cb':11
+  };
+  const CHORD_TOKEN_RE = /^([A-G][#b]?)(?:(m|maj|min|dim|aug|sus|add|M|\+|-|°|ø|\d)*)(?:\/([A-G][#b]?))?(?:\([^\)]{1,12}\))?$/;
+  const HEBREW_RE = /[\u0590-\u05FF]/;
+  const SECTION_HEADER_RE = /^(?:\[|\()?\s*(פזמון|פזמון\s*\d*|בית\s*\d*|מעבר|ברידג'?|פתיחה|סיום|סולו|אינטרו|אאוטרו|קדם\s*פזמון|verse\s*\d*|chorus\s*\d*|pre[- ]?chorus\s*\d*|bridge\s*\d*|intro|outro|solo|interlude|refrain|coda|tag)\s*(?:\]|\))?\s*:?\s*$/i;
+  const CHORUS_NAME_RE = /^(פזמון|chorus|refrain)/i;
+
+  const NOISE_LINES_RE = [
+    /^דווח על טעות/i, /^הוסף למועדפים/i, /^נגן עם יוטיוב/i, /^גלול אוטומטית/i,
+    /^הדפסה/i, /^שיתוף/i, /^הערות גולשים/i, /^תגובות/i, /^שירונט/i,
+    /^טאב4יו|tab4u/i, /^פרסומת/i, /^תפריט/i, /^חיפוש שיר/i, /^כל השירים/i,
+    /^אקורדים לגיטרה/i, /^©/, /^ultimate.?guitar/i, /^tuning:/i,
+    /(?:www\.|https?:\/\/|\.co\.il|\.org\.il|\.net\.il)/i, /05\d[-\s]?\d{7}/,
+    /qeqen/i, /^\s*G\s*\$/i
+  ];
+
+  // Guitar chord voicings: [E2, A2, D3, G3, B3, E4] (-1 = mute, 0 = open, >0 = fret)
+  const CHORD_SHAPES = {
+    'C':[-1,3,2,0,1,0], 'Cm':[-1,3,5,5,4,3], 'C7':[-1,3,2,3,1,0], 'Cmaj7':[-1,3,2,0,0,0],
+    'C#':[-1,4,6,6,6,4], 'Db':[-1,4,6,6,6,4], 'C#m':[-1,4,6,6,5,4], 'C#m7':[-1,4,6,4,5,4],
+    'D':[-1,-1,0,2,3,2], 'Dm':[-1,-1,0,2,3,1], 'D7':[-1,-1,0,2,1,2], 'Dm7':[-1,-1,0,2,1,1], 'Dmaj7':[-1,-1,0,2,2,2], 'Dsus4':[-1,-1,0,2,3,3],
+    'Eb':[-1,6,8,8,8,6], 'D#':[-1,6,8,8,8,6], 'Ebm':[-1,6,8,8,7,6],
+    'E':[0,2,2,1,0,0], 'Em':[0,2,2,0,0,0], 'E7':[0,2,0,1,0,0], 'Em7':[0,2,2,0,3,0],
+    'F':[1,3,3,2,1,1], 'Fm':[1,3,3,1,1,1], 'F7':[1,3,1,2,1,1], 'Fmaj7':[-1,-1,3,2,1,0],
+    'F#':[2,4,4,3,2,2], 'Gb':[2,4,4,3,2,2], 'F#m':[2,4,4,2,2,2], 'F#m7':[2,4,2,2,2,2], 'F#7':[2,4,2,3,2,2],
+    'G':[3,2,0,0,0,3], 'Gm':[3,5,5,3,3,3], 'G7':[3,2,0,0,0,1], 'Gmaj7':[3,2,0,0,0,2],
+    'Ab':[4,6,6,5,4,4], 'G#':[4,6,6,5,4,4], 'G#m':[4,6,6,4,4,4], 'Abm':[4,6,6,4,4,4],
+    'A':[-1,0,2,2,2,0], 'Am':[-1,0,2,2,1,0], 'A7':[-1,0,2,0,2,0], 'Am7':[-1,0,2,0,1,0], 'Amaj7':[-1,0,2,1,2,0], 'Asus4':[-1,0,2,2,3,0],
+    'Bb':[-1,1,3,3,3,1], 'A#':[-1,1,3,3,3,1], 'Bbm':[-1,1,3,3,2,1], 'Bb7':[-1,1,3,1,3,1],
+    'B':[-1,2,4,4,4,2], 'Bm':[-1,2,4,4,3,2], 'B7':[-1,2,1,2,0,2], 'Bm7':[-1,2,4,2,3,2]
+  };
+
+  // ==================== DEFAULT SEED SONGS & SETS ====================
+  const DEFAULT_SONGS = [
+    {
+      id: 'song_he_1',
+      title: 'ימים טובים (דוגמה)',
+      artist: 'ערב שירה בציבור',
+      key: 'Am',
+      transpose: 0,
+      capo: 0,
+      bpm: 92,
+      scrollSpeed: 26,
+      dir: 'rtl',
+      tags: ['שירה בציבור', 'אקוסטי', 'עברית'],
+      notes: 'פתיחה פעמיים, פריטת קומזיץ פתוחה. כולם מצטרפים בפזמון.',
+      drawings: [],
+      body: `{c: פתיחה}
+[Am] [G] [F] [E]
+
+{c: בית 1}
+[Am]כשהשמש שוקעת [G]לאט אל הים
+[F]אנחנו יושבים כאן [E]ביחד כולם
+[Am]מנגנים על גיטרה [G]שירים ישנים
+[F]ושוכחים לרגע את [E]כל העניינים
+
+{c: פזמון}
+{soc}
+[C]ימים טובים עוד [G]יבואו לכאן
+[Dm]עם מנגינה פשוטה שעושה [Am]טוב בלב
+[C]נשיר ביחד עד [G]סוף הלילה
+[F]ועם השיר הזה [E]נמשיך להת[Am]אהב
+{eoc}
+
+{c: בית 2}
+[Am]כוס של יין אדום [G]ועוד סיבוב קל
+[F]הרוח נושבת [E]קלילה מעל
+[Am]כל מילה מוכרת [G]מבית ומחוף
+[F]השירה נמשכת [E]בלי לעצור עד הסוף`
+    },
+    {
+      id: 'song_he_2',
+      title: 'לילה על החוף (דוגמה)',
+      artist: 'קלאסיקה ישראלית',
+      key: 'Em',
+      transpose: 0,
+      capo: 2,
+      bpm: 78,
+      scrollSpeed: 22,
+      dir: 'rtl',
+      tags: ['שקט', 'עברית', 'קומזיץ'],
+      notes: 'פינגרפיקינג בבית הראשון, מעבר לפריטה רכה בפזמון.',
+      drawings: [],
+      body: `{c: בית 1}
+[Em]על שפת המים [D]האור נרגע
+[C]ורק הגלים שרים [B7]שיר ישן
+[Em]כל העיר כבר [D]ישנה מזמן
+[C]ורק הגיטרה עוד [B7]כאן איתנו
+
+{c: פזמון}
+{soc}
+[G]תן ללילה [D]לעבור לאט
+[Am]תן לשקט [Em]למלא הכל
+[C]עוד מעט [G]יעלה הבוקר
+[Am]ונשיר [B7]שוב בקול [Em]גדול
+{eoc}`
+    },
+    {
+      id: 'song_en_1',
+      title: 'Country Roads (Sample)',
+      artist: 'Folk Sing-Along',
+      key: 'G',
+      transpose: 0,
+      capo: 0,
+      bpm: 82,
+      scrollSpeed: 28,
+      dir: 'ltr',
+      tags: ['אנגלית', 'קלאסיקה', 'אקוסטי'],
+      notes: 'Strum pattern: D D U U D U. Pause briefly before last chorus.',
+      drawings: [],
+      body: `{c: Verse 1}
+[G]Almost heaven, [Em]West Virginia
+[D]Blue Ridge Mountains, [C]Shenandoah [G]River
+[G]Life is old there, [Em]older than the trees
+[D]Younger than the mountains, [C]blowing like a [G]breeze
+
+{c: Chorus}
+{soc}
+Country [G]roads, take me [D]home
+To the [Em]place I be[C]long
+West Vir[G]ginia, mountain [D]mama
+Take me [C]home, country [G]roads
+{eoc}
+
+{c: Bridge}
+[Em]I hear her [D]voice in the [G]morning hour she calls me
+The [C]radio re[G]minds me of my [D]home far away`
+    }
+  ];
+
+  const DEFAULT_SETS = [
+    {
+      id: 'set_1',
+      name: 'ערב שירה בציבור — סט ראשון',
+      songIds: ['song_he_1', 'song_he_2', 'song_en_1']
+    }
+  ];
+
+  // ==================== APP STATE ====================
+  const STORAGE_KEY = 'shiralive_state_v1';
+
+  function loadInitialState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.songs) && parsed.songs.length > 0) {
+          return {
+            songs: parsed.songs,
+            sets: Array.isArray(parsed.sets) ? parsed.sets : DEFAULT_SETS,
+            activeSongId: parsed.activeSongId || parsed.songs[0].id,
+            activeSetId: parsed.activeSetId || null,
+            returnSetContext: null,
+            stageDark: Boolean(parsed.stageDark),
+            twoColumns: Boolean(parsed.twoColumns),
+            fontSize: parsed.fontSize || 19,
+            useFlats: Boolean(parsed.useFlats),
+            pedalMode: parsed.pedalMode || 'scroll',
+            showChordsPanel: false,
+            showNotesPanel: false,
+            drawingMode: false,
+            penColor: '#ef4444',
+            penSize: 5,
+            crowdFontSize: 30,
+            editingSongId: null,
+      editorMode: 'visual',
+            addToSetSongId: null,
+            sidebarOpen: window.innerWidth >= 900
+          };
+        }
+      }
+    } catch (e) {}
+
+    return {
+      songs: DEFAULT_SONGS,
+      sets: DEFAULT_SETS,
+      activeSongId: DEFAULT_SONGS[0].id,
+      activeSetId: DEFAULT_SETS[0].id,
+      returnSetContext: null,
+      stageDark: false,
+      twoColumns: false,
+      fontSize: 19,
+      useFlats: false,
+      pedalMode: 'scroll',
+      showChordsPanel: false,
+      showNotesPanel: false,
+      drawingMode: false,
+      penColor: '#ef4444',
+      penSize: 5,
+      crowdFontSize: 30,
+      editingSongId: null,
+      editorMode: 'visual',
+      addToSetSongId: null,
+      sidebarOpen: window.innerWidth >= 900
+    };
+  }
+
+  const state = loadInitialState();
+
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        songs: state.songs,
+        sets: state.sets,
+        activeSongId: state.activeSongId,
+        activeSetId: state.activeSetId,
+        stageDark: state.stageDark,
+        twoColumns: state.twoColumns,
+        fontSize: state.fontSize,
+        useFlats: state.useFlats,
+        pedalMode: state.pedalMode
+      }));
+    } catch (e) {}
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  function getActiveSong() {
+    return state.songs.find(s => s.id === state.activeSongId) || state.songs[0] || null;
+  }
+
+  function getActiveSet() {
+    return state.sets.find(st => st.id === state.activeSetId) || null;
+  }
+
+  function showToast(msg, isError = false) {
+    const el = $('toast');
+    $('toastText').textContent = msg;
+    const icon = el.querySelector('i');
+    if (icon) {
+      icon.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400';
+      icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+      if (window.lucide) lucide.createIcons();
+    }
+    el.classList.remove('opacity-0', 'pointer-events-none');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2400);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // ==================== MUSIC HELPERS ====================
+  function isChordToken(tok) {
+    const clean = String(tok || '').replace(/^[|]+|[|,.;:]+$/g, '').trim();
+    if (!clean || /^(x\d+|\d+x|\/|%|-+|\*)$/i.test(clean)) return false;
+    return CHORD_TOKEN_RE.test(clean);
+  }
+
+  function isChordLine(line) {
+    const t = String(line || '').trim();
+    if (!t || HEBREW_RE.test(t) || SECTION_HEADER_RE.test(t) || /^\{.*\}$/.test(t)) return false;
+    const tokens = t.replace(/[|]+/g, ' ').split(/\s+/).filter(Boolean);
+    if (!tokens.length) return false;
+    let chords = 0, other = 0;
+    for (const tok of tokens) {
+      if (isChordToken(tok)) chords++;
+      else if (/^\(?(?:x\d+|\d+x|repeat|חזור|פעם|פעמיים)\)?$/i.test(tok)) continue;
+      else other++;
+    }
+    if (chords === 0) return false;
+    return chords / (chords + other) >= 0.7;
+  }
+
+  function transposeNote(note, semi, useFlats) {
+    if (!Object.prototype.hasOwnProperty.call(NOTE_INDEX, note)) return note;
+    const idx = (NOTE_INDEX[note] + semi + 120) % 12;
+    return useFlats ? NOTES_FLAT[idx] : NOTES_SHARP[idx];
+  }
+
+  function transposeChord(chord, semi, useFlats) {
+    if (!semi) return chord;
+    return chord.replace(/^([A-G][#b]?)([^\/\s]*)(\/([A-G][#b]?))?/, (_, root, rest, _s, bass) => {
+      return transposeNote(root, semi, useFlats) + (rest || '') + (bass ? '/' + transposeNote(bass, semi, useFlats) : '');
+    });
+  }
+
+  function detectDirection(song) {
+    if (!song) return 'rtl';
+    if (song.dir === 'rtl' || song.dir === 'ltr') return song.dir;
+    const text = (song.title || '') + ' ' + (song.body || '');
+    const he = (text.match(/[\u0590-\u05FF]/g) || []).length;
+    const en = (text.replace(/\[[^\]]+\]/g, '').replace(/\{[^}]+\}/g, '').match(/[a-zA-Z]/g) || []).length;
+    return he >= en * 0.45 ? 'rtl' : 'ltr';
+  }
+
+  function parseChordProLine(line, semi, useFlats) {
+    const pairs = [];
+    const re = /\[([^\]]+)\]/g;
+    let last = 0, pending = '', m;
+    while ((m = re.exec(line)) !== null) {
+      const before = line.slice(last, m.index);
+      if (before || pending) {
+        pairs.push({ chord: pending, text: before });
+        pending = '';
+      }
+      const raw = m[1].trim();
+      pending = isChordToken(raw.split(/\s+/)[0]) ? transposeChord(raw, semi, useFlats) : raw;
+      last = re.lastIndex;
+    }
+    const tail = line.slice(last);
+    if (tail || pending) pairs.push({ chord: pending, text: tail });
+    return pairs;
+  }
+
+  function isPageNumberLine(raw) {
+    const cleaned = String(raw || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+    if (!cleaned) return false;
+    return (
+      /^(?:עמוד|עמ['׳]?|דף|page|pg\.?|p\.?)\s*\d+(?:\s*(?:מתוך|of|\/)\s*\d+)?$/i.test(cleaned) ||
+      /^\d+\s*(?:עמוד|דף)$/i.test(cleaned) ||
+      /^[-–—\[\(]?\s*\d{1,4}\s*[-–—\]\)]?$/.test(cleaned) ||
+      /^\d{1,4}\s*\/\s*\d{1,4}$/.test(cleaned)
+    );
+  }
+
+  // ==================== WEB AUDIO (METRONOME + CHORD STRUM) ====================
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playChordStrum(chordName) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const base = chordName.split('/')[0].replace(/\(.*\)/, '');
+    const shape = CHORD_SHAPES[base] || CHORD_SHAPES[base.replace(/\d+$/, '')];
+    if (!shape) return;
+    // Standard tuning MIDI notes E2..E4
+    const openMidi = [40, 45, 50, 55, 59, 64];
+    const now = ctx.currentTime;
+    let delay = 0;
+    shape.forEach((fret, idx) => {
+      if (fret < 0) return;
+      const midi = openMidi[idx] + fret;
+      const freq = 440 * Math.pow(2, (midi - 69) / 12);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(0.001, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + delay + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + delay + 1.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + 1.2);
+      delay += 0.032;
+    });
+  }
+
+  // Metronome Engine
+  let metroTimer = null;
+  let metroBeat = 0;
+  let metroRunning = false;
+  let tapTimes = [];
+
+  function playMetroClick(isStrong) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isStrong ? 1150 : 780, now);
+    gain.gain.setValueAtTime(isStrong ? 0.22 : 0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+
+  function stopMetronome() {
+    metroRunning = false;
+    clearInterval(metroTimer);
+    metroTimer = null;
+    $('metroDot').className = 'metro-pulse w-2.5 h-2.5 rounded-full bg-slate-400 inline-block';
+  }
+
+  function startMetronome() {
+    stopMetronome();
+    const song = getActiveSong();
+    const bpm = Math.max(40, Math.min(220, Number(song?.bpm) || 90));
+    const beatsPerBar = Number($('timeSigSelect').value) || 4;
+    metroRunning = true;
+    metroBeat = 0;
+    const tick = () => {
+      const strong = (metroBeat % beatsPerBar) === 0;
+      playMetroClick(strong);
+      const dot = $('metroDot');
+      dot.classList.remove('beat-strong', 'beat-weak');
+      void dot.offsetWidth;
+      dot.classList.add(strong ? 'beat-strong' : 'beat-weak');
+      setTimeout(() => dot.classList.remove('beat-strong', 'beat-weak'), 110);
+      metroBeat++;
+    };
+    tick();
+    metroTimer = setInterval(tick, Math.round(60000 / bpm));
+  }
+
+  // ==================== AUTO-SCROLL ENGINE ====================
+  let scrollRaf = null;
+  let scrolling = false;
+  let lastScrollTs = 0;
+  let scrollAcc = 0;
+
+  function stopAutoScroll() {
+    scrolling = false;
+    if (scrollRaf) cancelAnimationFrame(scrollRaf);
+    scrollRaf = null;
+    $('lblScrollState').textContent = 'גלילה';
+    const icon = $('btnAutoScroll').querySelector('i');
+    if (icon) {
+      icon.setAttribute('data-lucide', 'play');
+      if (window.lucide) lucide.createIcons();
+    }
+  }
+
+  function startAutoScroll() {
+    if (scrolling) {
+      stopAutoScroll();
+      return;
+    }
+    scrolling = true;
+    lastScrollTs = performance.now();
+    scrollAcc = 0;
+    $('lblScrollState').textContent = 'עצור';
+    const icon = $('btnAutoScroll').querySelector('i');
+    if (icon) {
+      icon.setAttribute('data-lucide', 'pause');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    const step = (ts) => {
+      if (!scrolling) return;
+      const dt = Math.min(100, ts - lastScrollTs) / 1000;
+      lastScrollTs = ts;
+      const pxPerSec = Number($('scrollSpeedRange').value) || 28;
+      scrollAcc += pxPerSec * dt;
+      if (scrollAcc >= 1) {
+        const move = Math.floor(scrollAcc);
+        scrollAcc -= move;
+        const scroller = $('stageScroller');
+        scroller.scrollTop += move;
+        if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) {
+          stopAutoScroll();
+          return;
+        }
+      }
+      scrollRaf = requestAnimationFrame(step);
+    };
+    scrollRaf = requestAnimationFrame(step);
+  }
+
+  // ==================== GUITAR CHORD SVG DIAGRAM ====================
+  function buildChordSvg(chordName) {
+    const clean = chordName.split('/')[0].replace(/\(.*\)/, '').trim();
+    const shape = CHORD_SHAPES[clean] || CHORD_SHAPES[clean.replace(/add9|sus2|6$/i, '')];
+    if (!shape) {
+      return `<div class="shrink-0 w-20 p-2 rounded-xl surface-muted border text-center cursor-pointer" data-play-chord="${escapeHtml(chordName)}">
+        <div class="font-mono font-bold text-xs mb-1">${escapeHtml(chordName)}</div>
+        <div class="text-[10px] opacity-60 py-4">מותאם אישית</div>
+      </div>`;
+    }
+
+    const fretted = shape.filter(f => f > 0);
+    const maxF = fretted.length ? Math.max(...fretted) : 4;
+    const minF = fretted.length ? Math.min(...fretted) : 1;
+    const baseFret = maxF > 4 ? minF : 1;
+
+    let svg = `<svg viewBox="0 0 76 74" class="w-16 h-16 mx-auto">`;
+    // Nut or base fret indicator
+    if (baseFret === 1) {
+      svg += `<line x1="12" y1="16" x2="62" y2="16" stroke="currentColor" stroke-width="3"/>`;
+    } else {
+      svg += `<text x="2" y="27" font-size="9" fill="currentColor" font-family="monospace">${baseFret}</text>`;
+      svg += `<line x1="12" y1="16" x2="62" y2="16" stroke="currentColor" stroke-width="1"/>`;
+    }
+    // 4 fret lines
+    for (let f = 1; f <= 4; f++) {
+      const y = 16 + f * 13;
+      svg += `<line x1="12" y1="${y}" x2="62" y2="${y}" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>`;
+    }
+    // 6 strings
+    for (let s = 0; s < 6; s++) {
+      const x = 12 + s * 10;
+      svg += `<line x1="${x}" y1="16" x2="${x}" y2="68" stroke="currentColor" stroke-opacity="0.5" stroke-width="1"/>`;
+      const fret = shape[s];
+      if (fret === -1) {
+        svg += `<text x="${x}" y="11" text-anchor="middle" font-size="9" fill="#ef4444" font-weight="bold">×</text>`;
+      } else if (fret === 0) {
+        svg += `<circle cx="${x}" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+      } else {
+        const rel = fret - baseFret + 1;
+        if (rel >= 1 && rel <= 4) {
+          const cy = 16 + (rel - 0.5) * 13;
+          svg += `<circle cx="${x}" cy="${cy}" r="4.2" fill="#f59e0b"/>`;
+        }
+      }
+    }
+    svg += `</svg>`;
+
+    return `<div class="shrink-0 w-20 p-1.5 rounded-xl surface-muted border hover:border-amber-500 transition text-center cursor-pointer" data-play-chord="${escapeHtml(chordName)}">
+      <div class="font-mono font-bold text-xs text-amber-600">${escapeHtml(chordName)}</div>
+      ${svg}
+    </div>`;
+  }
+
+  // ==================== FREEHAND DRAWING OVERLAY ====================
+  let isDrawingStroke = false;
+  let currentStroke = null;
+
+  function resizeDrawCanvas() {
+    const wrapper = $('stageSheetWrapper');
+    const canvas = $('drawCanvas');
+    const w = wrapper.scrollWidth;
+    const h = wrapper.scrollHeight;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    redrawAnnotations();
+  }
+
+  function redrawAnnotations() {
+    const canvas = $('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const song = getActiveSong();
+    const strokes = Array.isArray(song?.drawings) ? song.drawings : [];
+    for (const st of strokes) {
+      if (!st.points || st.points.length < 2) continue;
+      ctx.beginPath();
+      ctx.strokeStyle = st.color || '#ef4444';
+      ctx.lineWidth = st.size || 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.moveTo(st.points[0].x, st.points[0].y);
+      for (let i = 1; i < st.points.length; i++) {
+        ctx.lineTo(st.points[i].x, st.points[i].y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function setupDrawingEvents() {
+    const canvas = $('drawCanvas');
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.drawingMode) return;
+      const song = getActiveSong();
+      if (!song) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      isDrawingStroke = true;
+      const p = getPos(e);
+      currentStroke = { color: state.penColor, size: state.penSize, points: [p] };
+      if (!Array.isArray(song.drawings)) song.drawings = [];
+      song.drawings.push(currentStroke);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawingStroke || !currentStroke) return;
+      e.preventDefault();
+      currentStroke.points.push(getPos(e));
+      redrawAnnotations();
+    });
+
+    const endStroke = () => {
+      if (!isDrawingStroke) return;
+      isDrawingStroke = false;
+      currentStroke = null;
+      persistState();
+    };
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+  }
+
+  // ==================== CONVERTER (TEXT / HTML / PDF -> CHORDPRO) ====================
+  function snapToWordStart(text, pos) {
+    if (pos <= 0) return 0;
+    if (pos >= text.length) return text.length;
+    if (/\s/.test(text[pos - 1])) return pos;
+    if (/\s/.test(text[pos])) {
+      let p = pos;
+      while (p < text.length && /\s/.test(text[p])) p++;
+      return p;
+    }
+    let p = pos;
+    while (p > 0 && !/\s/.test(text[p - 1])) p--;
+    return p;
+  }
+
+  function convertRawTextToSongData(rawText) {
+    const rawLines = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    const lines = [];
+    let title = '', artist = '', key = '', bpm = '';
+
+    for (let i = 0; i < rawLines.length; i++) {
+      const line = rawLines[i];
+      const t = line.trim();
+      if (t && (NOISE_LINES_RE.some(re => re.test(t)) || isPageNumberLine(t))) continue;
+
+      const dirM = t.match(/^\{(title|t|artist|subtitle|st|key|tempo)\s*:\s*([^}]+)\}$/i);
+      if (dirM) {
+        const k = dirM[1].toLowerCase(), v = dirM[2].trim();
+        if (k === 'title' || k === 't') title = v;
+        else if (k === 'artist' || k === 'subtitle' || k === 'st') artist = v;
+        else if (k === 'key') key = v;
+        else if (k === 'tempo') bpm = v;
+        continue;
+      }
+
+      const artM = t.match(/^(?:ביצוע|אמן|מבצע|artist)\s*[:\-]\s*(.+)$/i);
+      if (artM && !artist) { artist = artM[1].trim(); continue; }
+      const keyM = t.match(/^(?:סולם|טון|key)\s*[:\-]\s*([A-G][#b]?m?)/i);
+      if (keyM && !key) { key = keyM[1].trim(); continue; }
+
+      if (!title && i <= 3 && t && !isChordLine(t) && !SECTION_HEADER_RE.test(t) && t.length < 65 && !t.includes('[') && !/^(מילים|לחן)\s*:/.test(t)) {
+        const nextT = (rawLines[i + 1] || '').trim();
+        if (nextT && (/^(ביצוע|מילים|לחן|סולם|אמן)/i.test(nextT) || !nextT || isChordLine(nextT))) {
+          const split = t.split(/\s+[-–—]\s+/);
+          if (split.length === 2 && split[0].trim() && split[1].trim()) {
+            title = split[0].trim();
+            if (!artist) artist = split[1].trim();
+          } else {
+            title = t;
+          }
+          continue;
+        }
+      }
+
+      if (i <= 4 && t && ((title && t === title) || (artist && t === artist))) continue;
+      lines.push(line);
+    }
+
+    const bodyOut = [];
+    let inChorus = false;
+    for (let i = 0; i < lines.length; i++) {
+      const cur = lines[i];
+      const t = cur.trim();
+      if (!t) {
+        if (inChorus) { bodyOut.push('{eoc}'); inChorus = false; }
+        if (bodyOut.length && bodyOut[bodyOut.length - 1] !== '') bodyOut.push('');
+        continue;
+      }
+      const secM = t.match(SECTION_HEADER_RE);
+      if (secM) {
+        if (inChorus) { bodyOut.push('{eoc}'); inChorus = false; }
+        bodyOut.push(`{c: ${secM[1].trim()}}`);
+        if (CHORUS_NAME_RE.test(secM[1].trim())) { bodyOut.push('{soc}'); inChorus = true; }
+        continue;
+      }
+      if (/\[[A-G][#b]?[^\]]*\]/.test(t) || /^\{.*\}$/.test(t)) {
+        bodyOut.push(t);
+        continue;
+      }
+      if (isChordLine(cur)) {
+        const nextLine = i + 1 < lines.length ? lines[i + 1] : '';
+        const nextT = nextLine.trim();
+        if (nextT && !isChordLine(nextLine) && !SECTION_HEADER_RE.test(nextT) && !/^\{.*\}$/.test(nextT)) {
+          // Merge chord line onto lyric line
+          const items = [];
+          const re = /[^\s|]+/g;
+          let m;
+          while ((m = re.exec(cur)) !== null) {
+            if (isChordToken(m[0])) items.push({ chord: m[0].replace(/[|,.;:]+$/g, ''), pos: m.index });
+          }
+          const mapped = items.map(it => {
+            let pos = it.pos;
+            if (cur.length > nextLine.length * 1.15 && nextLine.length > 0) {
+              pos = Math.round((it.pos / cur.length) * nextLine.length);
+            }
+            pos = Math.min(nextLine.length, Math.max(0, pos));
+            if (pos < nextLine.length) pos = snapToWordStart(nextLine, pos);
+            return { pos, chord: it.chord };
+          }).sort((a, b) => a.pos - b.pos);
+
+          let merged = '', cursor = 0;
+          for (const it of mapped) {
+            const target = Math.max(cursor, it.pos);
+            merged += nextLine.slice(cursor, target) + `[${it.chord}]`;
+            cursor = target;
+          }
+          merged += nextLine.slice(cursor);
+          bodyOut.push(merged.trimEnd());
+          i++;
+        } else {
+          const toks = cur.replace(/[|]+/g, ' ').split(/\s+/).filter(isChordToken);
+          bodyOut.push(toks.map(c => `[${c.replace(/[|,.;:]+$/g, '')}]`).join(' '));
+        }
+        continue;
+      }
+      bodyOut.push(t);
+    }
+    if (inChorus) bodyOut.push('{eoc}');
+    while (bodyOut.length && bodyOut[bodyOut.length - 1] === '') bodyOut.pop();
+
+    const body = bodyOut.join('\n');
+    if (!key) {
+      const m = body.match(/\[([A-G][#b]?m?)/);
+      if (m) key = m[1];
+    }
+    return { title, artist, key, bpm, body };
+  }
+
+  // PDF Multi-Column Extractor
+  function buildPdfRows(rawItems) {
+    const rows = [];
+    for (const it of rawItems) {
+      const y = it.transform[5], x = it.transform[4];
+      const h = Math.abs(it.height || it.transform[3] || 11);
+      const w = (typeof it.width === 'number' && it.width > 0) ? it.width : (it.str.length * 5);
+      let row = rows.find(r => Math.abs(r.y - y) < Math.max(4, h * 0.45));
+      if (!row) { row = { y, h, items: [] }; rows.push(row); }
+      row.items.push({ str: it.str, x, endX: x + w, w, h });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    return rows;
+  }
+
+  function joinPdfRowText(items) {
+    if (!items.length) return '';
+    const sortedLtr = [...items].sort((a, b) => a.x - b.x);
+    const combined = sortedLtr.map(i => i.str).join('');
+    const hasHeb = HEBREW_RE.test(combined);
+
+    const segments = [];
+    for (const cur of sortedLtr) {
+      if (!cur.str) continue;
+      const last = segments[segments.length - 1];
+      if (!last) {
+        segments.push({ text: cur.str, x: cur.x, endX: cur.endX, h: cur.h });
+      } else {
+        const gap = cur.x - last.endX;
+        const wordThresh = Math.max(1.2, (cur.h || 10) * 0.12);
+        const phraseThresh = Math.max(8, (cur.h || 10) * 0.85);
+        if (hasHeb && gap > phraseThresh) {
+          segments.push({ text: cur.str, x: cur.x, endX: cur.endX, h: cur.h });
+        } else {
+          if (gap > wordThresh && !/\s$/.test(last.text) && !/^\s/.test(cur.str)) {
+            last.text += ' ';
+          }
+          last.text += cur.str;
+          last.endX = Math.max(last.endX, cur.endX);
+        }
+      }
+    }
+
+    if (hasHeb && segments.length > 1) {
+      segments.sort((a, b) => b.x - a.x);
+    }
+    return segments.map(seg => seg.text.trim()).filter(Boolean).join(' ').replace(/\s{2,}/g, ' ').trim();
+  }
+
+  function detectGutter(items, pageWidth) {
+    if (items.length < 10) return null;
+    const minX = pageWidth * 0.28, maxX = pageWidth * 0.72, binSize = 2;
+    const bins = new Uint16Array(Math.ceil((maxX - minX) / binSize));
+    for (const it of items) {
+      const s = Math.max(minX, it.x), e = Math.min(maxX, it.endX);
+      if (e <= s) continue;
+      const b0 = Math.floor((s - minX) / binSize);
+      const b1 = Math.min(bins.length - 1, Math.floor((e - minX) / binSize));
+      for (let b = b0; b <= b1; b++) bins[b]++;
+    }
+    let bestS = -1, bestL = 0, curS = -1, curL = 0;
+    for (let b = 0; b < bins.length; b++) {
+      if (bins[b] === 0) {
+        if (curS === -1) curS = b;
+        curL++;
+        if (curL > bestL) { bestL = curL; bestS = curS; }
+      } else { curS = -1; curL = 0; }
+    }
+    if (bestL * binSize < Math.max(18, pageWidth * 0.032)) return null;
+    const gx = minX + (bestS + bestL / 2) * binSize;
+    let l = 0, r = 0;
+    for (const it of items) ((it.x + it.endX) / 2 < gx ? l++ : r++);
+    return (l >= 5 && r >= 5) ? gx : null;
+  }
+
+  function pairPdfRows(chordRow, lyricRow, isRtl) {
+    const chords = [];
+    for (const it of chordRow.items) {
+      const re = /\S+/g;
+      let m;
+      const cw = it.str.length > 0 ? it.w / it.str.length : 5;
+      while ((m = re.exec(it.str)) !== null) {
+        const tok = m[0].replace(/^[|]+|[|,.;:]+$/g, '').trim();
+        if (isChordToken(tok)) chords.push({ chord: tok, x: it.x + (m.index + m[0].length * 0.5) * cw });
+      }
+    }
+    const lyric = joinPdfRowText(lyricRow.items);
+    if (!chords.length) return lyric;
+    if (!lyric) return chords.map(c => `[${c.chord}]`).join(' ');
+    const minX = Math.min(...lyricRow.items.map(i => i.x));
+    const maxX = Math.max(...lyricRow.items.map(i => i.endX));
+    const span = Math.max(1, maxX - minX);
+    const mapped = chords.map(c => {
+      let ratio = isRtl ? (maxX - c.x) / span : (c.x - minX) / span;
+      ratio = Math.max(0, Math.min(1, ratio));
+      let idx = Math.round(ratio * lyric.length);
+      if (idx < lyric.length) idx = snapToWordStart(lyric, idx);
+      return { pos: idx, chord: c.chord };
+    }).sort((a, b) => a.pos - b.pos);
+
+    let out = '', cur = 0;
+    for (const item of mapped) {
+      const target = Math.max(cur, Math.min(lyric.length, item.pos));
+      out += lyric.slice(cur, target) + `[${item.chord}]`;
+      cur = target;
+    }
+    return (out + lyric.slice(cur)).trimEnd();
+  }
+
+  function processPdfCol(rows, isRtl) {
+    const out = [];
+    for (let i = 0; i < rows.length; i++) {
+      const txt = joinPdfRowText(rows[i].items);
+      if (!txt || isPageNumberLine(txt) || NOISE_LINES_RE.some(re => re.test(txt))) continue;
+      if (SECTION_HEADER_RE.test(txt)) { out.push(txt); continue; }
+      if (isChordLine(txt)) {
+        const nextRow = i + 1 < rows.length ? rows[i + 1] : null;
+        const nextTxt = nextRow ? joinPdfRowText(nextRow.items) : '';
+        const yGap = nextRow ? Math.abs(rows[i].y - nextRow.y) : 999;
+        if (nextRow && nextTxt && !isChordLine(nextTxt) && !SECTION_HEADER_RE.test(nextTxt) && yGap < 34) {
+          out.push(pairPdfRows(rows[i], nextRow, isRtl));
+          i++;
+        } else {
+          const toks = txt.replace(/[|]+/g, ' ').split(/\s+/).filter(isChordToken);
+          out.push(toks.map(c => `[${c.replace(/[|,.;:]+$/g, '')}]`).join(' '));
+        }
+        continue;
+      }
+      if (i > 0 && Math.abs(rows[i - 1].y - rows[i].y) > 28 && out.length && out[out.length - 1] !== '') out.push('');
+      out.push(txt);
+    }
+    return out;
+  }
+
+  async function extractPdfForModal(file) {
+    if (!window.pdfjsLib) return showToast('ספריית PDF לא זמינה', true);
+    const status = $('modalImportStatus');
+    status.textContent = 'קורא קובץ PDF ומפריד טורים ואקורדים...';
+    status.classList.remove('hidden');
+
+    try {
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const colMode = $('modalPdfColMode').value;
+      const allLines = [];
+      let totalChars = 0;
+      let twoColsFound = false;
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const pw = page.getViewport({ scale: 1 }).width || 595;
+        const content = await page.getTextContent();
+        const items = content.items.filter(it => it.str && it.str.trim()).map(it => {
+          const w = (typeof it.width === 'number' && it.width > 0) ? it.width : (it.str.length * 5);
+          return {
+            str: it.str, transform: it.transform, x: it.transform[4], y: it.transform[5],
+            h: Math.abs(it.height || it.transform[3] || 11), w, endX: it.transform[4] + w, height: it.height
+          };
+        });
+        totalChars += items.reduce((a, b) => a + b.str.trim().length, 0);
+        if (!items.length) continue;
+
+        const isRtl = HEBREW_RE.test(items.map(i => i.str).join(' '));
+        const fullRows = buildPdfRows(items);
+        const maxY = Math.max(...fullRows.map(r => r.y));
+        const headerRows = [], bodyItems = [];
+
+        for (const r of fullRows) {
+          const rowTxt = joinPdfRowText(r.items);
+          if (isPageNumberLine(rowTxt) || NOISE_LINES_RE.some(re => re.test(rowTxt))) continue;
+          const isTop = (p === 1 && r.y >= maxY - 75 && !isChordLine(rowTxt) &&
+            (r.h >= 12.5 || /^(מילים|לחן|ביצוע|אמן|סולם)\s*:/.test(rowTxt) || rowTxt.includes(' - ')));
+          if (isTop) {
+            if (isRtl && /\s+[-–—]\s+/.test(rowTxt)) {
+              const parts = rowTxt.split(/\s+[-–—]\s+/);
+              if (parts.length === 2) { headerRows.push(`${parts[1].trim()} - ${parts[0].trim()}`); continue; }
+            }
+            headerRows.push(rowTxt);
+            continue;
+          }
+          for (const it of r.items) bodyItems.push({ ...it, transform: [1,0,0,it.h,it.x,r.y], height: it.h, width: it.w });
+        }
+        if (headerRows.length) allLines.push(...headerRows, '');
+
+        let gx = null;
+        if (colMode === '2rtl') gx = detectGutter(bodyItems, pw) || (pw / 2);
+        else if (colMode === 'auto') gx = detectGutter(bodyItems, pw);
+
+        if (gx !== null) {
+          twoColsFound = true;
+          const leftR = buildPdfRows(bodyItems.filter(it => (it.x + it.endX) / 2 < gx));
+          const rightR = buildPdfRows(bodyItems.filter(it => (it.x + it.endX) / 2 >= gx));
+          if (isRtl || colMode === '2rtl') {
+            allLines.push(...processPdfCol(rightR, isRtl), '', ...processPdfCol(leftR, isRtl));
+          } else {
+            allLines.push(...processPdfCol(leftR, isRtl), '', ...processPdfCol(rightR, isRtl));
+          }
+        } else {
+          allLines.push(...processPdfCol(buildPdfRows(bodyItems), isRtl));
+        }
+      }
+
+      if (totalChars < 15) {
+        status.textContent = 'קובץ זה הוא תמונה סרוקה ללא שכבת טקסט — הדבק את השיר מאתר אקורדים והמר כאן.';
+        return;
+      }
+
+      const raw = allLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      const parsed = convertRawTextToSongData(raw);
+      $('editTitle').value = parsed.title || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+      $('editArtist').value = parsed.artist || '';
+      $('editKey').value = parsed.key || '';
+      $('editBody').value = state.editorMode === 'visual' ? chordProToVisual(parsed.body) : parsed.body;
+      renderModalLivePreview();
+      status.textContent = twoColsFound
+        ? 'ה-PDF יובא בהצלחה והופרד משני טורים לרצף אחד נקי.'
+        : 'ה-PDF יובא והומר ל-ChordPro בהצלחה.';
+    } catch (e) {
+      status.textContent = 'שגיאה בקריאת ה-PDF. בדוק שהקובץ אינו מוגן בסיסמה.';
+    }
+  }
+
+  function extractFromHtmlText(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script, style, nav, footer, header, iframe, noscript, aside').forEach(el => el.remove());
+    const idsToCheck = ['songContentTPL'];
+    let target = null;
+    for (const idName of idsToCheck) {
+      const found = doc.getElementById(idName);
+      if (found) { target = found; break; }
+    }
+    if (!target) {
+      target = doc.querySelector('.song_words') || doc.querySelector('[itemprop="text"]') || doc.querySelector('pre') || doc.querySelector('main') || doc.body;
+    }
+    if (!target) return '';
+    target.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+    target.querySelectorAll('tr, p, div').forEach(el => el.append('\n'));
+    return (target.textContent || '').replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // ==================== RENDERING UI ====================
+  function renderSidebar() {
+    $('totalSongsCount').textContent = String(state.songs.length);
+    $('totalSetsCount').textContent = String(state.sets.length);
+
+    // Populate tag filter
+    const allTags = new Set();
+    state.songs.forEach(s => (s.tags || []).forEach(t => allTags.add(t)));
+    const tagSel = $('filterTag');
+    const prevTag = tagSel.value;
+    tagSel.innerHTML = '<option value="all">כל התגיות</option>';
+    [...allTags].sort().forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      tagSel.appendChild(opt);
+    });
+    if ([...allTags].includes(prevTag)) tagSel.value = prevTag;
+
+    // Filter songs
+    const q = $('sidebarSearch').value.trim().toLowerCase();
+    const lang = $('filterLang').value;
+    const tag = tagSel.value;
+
+    const filtered = state.songs.filter(s => {
+      if (lang !== 'all' && detectDirection(s) !== lang) return false;
+      if (tag !== 'all' && !(s.tags || []).includes(tag)) return false;
+      if (!q) return true;
+      return (
+        (s.title || '').toLowerCase().includes(q) ||
+        (s.artist || '').toLowerCase().includes(q) ||
+        (s.tags || []).some(t => t.toLowerCase().includes(q)) ||
+        (s.body || '').toLowerCase().includes(q)
+      );
+    });
+
+    const listEl = $('songsListContainer');
+    listEl.innerHTML = '';
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="text-center py-8 text-xs opacity-60">לא נמצאו שירים תואמים</div>';
+    } else {
+      filtered.forEach(song => {
+        const isActive = song.id === state.activeSongId;
+        const row = document.createElement('div');
+        row.className = `p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+          isActive ? 'bg-amber-500/15 border-amber-500 font-bold' : 'surface-muted border-transparent hover:border-slate-400/40'
+        }`;
+        row.innerHTML = `
+          <div class="min-w-0 flex-1" data-select-song="${song.id}">
+            <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(song.title)}</div>
+            <div class="text-[11px] opacity-70 truncate">${escapeHtml(song.artist || '')}${song.key ? ' · ' + escapeHtml(transposeChord(song.key, song.transpose || 0, state.useFlats)) : ''}</div>
+          </div>
+          <button data-add-to-set="${song.id}" class="p-1.5 rounded-lg hover:bg-amber-500/20 opacity-70 hover:opacity-100 shrink-0" title="הוסף לסט">
+            <i data-lucide="list-plus" class="w-4 h-4"></i>
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // Render Setlists
+    const setsEl = $('setsListContainer');
+    setsEl.innerHTML = '';
+    if (state.sets.length === 0) {
+      setsEl.innerHTML = '<div class="text-center py-8 text-xs opacity-60">אין עדיין סטים. צור סט חדש למעלה.</div>';
+    } else {
+      state.sets.forEach(setObj => {
+        const isCurrentSet = state.activeSetId === setObj.id;
+        const card = document.createElement('div');
+        card.className = `rounded-xl border p-2.5 space-y-2 ${isCurrentSet ? 'border-amber-500 bg-amber-500/5' : 'surface-muted border-transparent'}`;
+        const itemsHtml = setObj.songIds.map((sid, idx) => {
+          const sg = state.songs.find(x => x.id === sid);
+          if (!sg) return '';
+          const activeHere = isCurrentSet && state.activeSongId === sid;
+          return `<div class="flex items-center justify-between gap-1 text-xs px-2 py-1.5 rounded-lg ${activeHere ? 'bg-amber-500 text-slate-950 font-bold' : 'surface-panel'}">
+            <button data-play-set="${setObj.id}" data-song-id="${sid}" class="flex-1 text-right truncate">${idx + 1}. ${escapeHtml(sg.title)}</button>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button data-move-set="${setObj.id}" data-idx="${idx}" data-dir="-1" class="p-0.5 opacity-70 hover:opacity-100" title="הזז למעלה">↑</button>
+              <button data-move-set="${setObj.id}" data-idx="${idx}" data-dir="1" class="p-0.5 opacity-70 hover:opacity-100" title="הזז למטה">↓</button>
+              <button data-rem-set="${setObj.id}" data-idx="${idx}" class="p-0.5 text-rose-500 hover:opacity-100" title="הסר">×</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <button data-activate-set="${setObj.id}" class="text-xs font-extrabold text-right flex-1 truncate hover:text-amber-600">${escapeHtml(setObj.name)} (${setObj.songIds.length})</button>
+            <button data-del-set="${setObj.id}" class="text-rose-500/70 hover:text-rose-600 p-1" title="מחק סט">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="space-y-1">${itemsHtml || '<div class="text-[11px] opacity-60 px-1">סט ריק — הוסף שירים מלשונית כל השירים</div>'}</div>
+        `;
+        setsEl.appendChild(card);
+      });
+    }
+
+    if (window.lucide) lucide.createIcons();
+    attachSidebarDelegates();
+  }
+
+  function attachSidebarDelegates() {
+    $('songsListContainer').querySelectorAll('[data-select-song]').forEach(el => {
+      el.addEventListener('click', () => {
+        selectSong(el.dataset.selectSong, false);
+        if (window.innerWidth < 900) toggleSidebar(false);
+      });
+    });
+    $('songsListContainer').querySelectorAll('[data-add-to-set]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAddToSetModal(btn.dataset.addToSet);
+      });
+    });
+    $('setsListContainer').querySelectorAll('[data-play-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeSetId = btn.dataset.playSet;
+        state.returnSetContext = null;
+        selectSong(btn.dataset.songId, true);
+        if (window.innerWidth < 900) toggleSidebar(false);
+      });
+    });
+    $('setsListContainer').querySelectorAll('[data-activate-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const st = state.sets.find(x => x.id === btn.dataset.activateSet);
+        if (st && st.songIds.length) {
+          state.activeSetId = st.id;
+          state.returnSetContext = null;
+          selectSong(st.songIds[0], true);
+        }
+      });
+    });
+    $('setsListContainer').querySelectorAll('[data-move-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const st = state.sets.find(x => x.id === btn.dataset.moveSet);
+        if (!st) return;
+        const idx = Number(btn.dataset.idx);
+        const next = idx + Number(btn.dataset.dir);
+        if (next < 0 || next >= st.songIds.length) return;
+        [st.songIds[idx], st.songIds[next]] = [st.songIds[next], st.songIds[idx]];
+        persistState();
+        renderAll();
+      });
+    });
+    $('setsListContainer').querySelectorAll('[data-rem-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const st = state.sets.find(x => x.id === btn.dataset.remSet);
+        if (!st) return;
+        st.songIds.splice(Number(btn.dataset.idx), 1);
+        persistState();
+        renderAll();
+      });
+    });
+    $('setsListContainer').querySelectorAll('[data-del-set]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sets = state.sets.filter(x => x.id !== btn.dataset.delSet);
+        if (state.activeSetId === btn.dataset.delSet) state.activeSetId = null;
+        persistState();
+        renderAll();
+      });
+    });
+  }
+
+  function selectSong(songId, fromSet = false) {
+    stopAutoScroll();
+    if (!fromSet && state.activeSetId) {
+      const setObj = getActiveSet();
+      if (setObj && !setObj.songIds.includes(songId) && !state.returnSetContext) {
+        state.returnSetContext = { setId: state.activeSetId, songId: state.activeSongId };
+      }
+    }
+    if (fromSet) state.returnSetContext = null;
+
+    state.activeSongId = songId;
+    $('stageScroller').scrollTop = 0;
+    persistState();
+    renderAll();
+    if (metroRunning) startMetronome();
+  }
+
+  function renderStage() {
+    const song = getActiveSong();
+    const setObj = getActiveSet();
+
+    // Return-to-set button
+    const retBtn = $('btnReturnToSet');
+    if (state.returnSetContext) {
+      retBtn.classList.remove('hidden');
+      retBtn.classList.add('flex');
+    } else {
+      retBtn.classList.add('hidden');
+      retBtn.classList.remove('flex');
+    }
+
+    if (!song) {
+      $('sheetTitle').textContent = 'אין שירים בספרייה';
+      $('sheetArtist').textContent = 'לחץ על "שיר חדש / ייבוא" להוספת השיר הראשון';
+      $('sheetBody').innerHTML = '';
+      return;
+    }
+
+    const dir = detectDirection(song);
+    const semi = song.transpose || 0;
+    const capo = Number(song.capo) || 0;
+    // Play shape offset = transpose - capo (so chords shown are the guitar shapes to play with capo)
+    const displayOffset = semi - capo;
+    const soundingKey = song.key ? transposeChord(song.key, semi, state.useFlats) : '';
+    const playKey = song.key ? transposeChord(song.key, displayOffset, state.useFlats) : '';
+
+    // Top bar
+    $('topSongTitle').textContent = song.title;
+    $('topSongMeta').textContent = [song.artist, soundingKey ? `סולם ${soundingKey}` : '', capo > 0 ? `קאפו ${capo}` : ''].filter(Boolean).join(' · ');
+
+    // Setlist nav counter
+    const navList = (setObj && setObj.songIds.includes(song.id)) ? setObj.songIds : state.songs.map(s => s.id);
+    const curIdx = navList.indexOf(song.id);
+    $('btnPrevSong').disabled = curIdx <= 0;
+    $('btnNextSong').disabled = curIdx === -1 || curIdx >= navList.length - 1;
+    const counter = $('topSetCounter');
+    if (setObj && setObj.songIds.includes(song.id)) {
+      counter.textContent = `${curIdx + 1} / ${setObj.songIds.length}`;
+      counter.classList.remove('hidden');
+    } else {
+      counter.classList.add('hidden');
+    }
+
+    // Sheet header
+    $('sheetHeader').setAttribute('dir', dir);
+    $('sheetTitle').textContent = song.title;
+    $('sheetArtist').textContent = song.artist || '';
+
+    const keyPill = $('sheetKeyPill');
+    if (soundingKey) {
+      keyPill.textContent = capo > 0 ? `Key: ${soundingKey} (נגן ${playKey})` : `Key: ${soundingKey}`;
+      keyPill.classList.remove('hidden');
+    } else {
+      keyPill.classList.add('hidden');
+    }
+
+    const capoPill = $('sheetCapoPill');
+    if (capo > 0) {
+      capoPill.textContent = `קאפו שריג ${capo}`;
+      capoPill.classList.remove('hidden');
+    } else {
+      capoPill.classList.add('hidden');
+    }
+
+    const bpmPill = $('sheetBpmPill');
+    if (song.bpm) {
+      bpmPill.textContent = `${song.bpm} BPM`;
+      bpmPill.classList.remove('hidden');
+    } else {
+      bpmPill.classList.add('hidden');
+    }
+
+    const inlineNote = $('sheetInlineNote');
+    $('songNotesInput').value = song.notes || '';
+    if (song.notes && song.notes.trim()) {
+      inlineNote.textContent = `הערת ביצוע: ${song.notes.trim()}`;
+      inlineNote.classList.remove('hidden');
+    } else {
+      inlineNote.classList.add('hidden');
+    }
+
+    // Bottom dock controls sync
+    $('lblTranspose').textContent = semi > 0 ? `+${semi}` : String(semi);
+    $('btnFlatSharp').textContent = state.useFlats ? 'b' : '#';
+    $('capoSelect').value = String(capo);
+    $('scrollSpeedRange').value = String(song.scrollSpeed || 28);
+    $('lblBpm').textContent = String(song.bpm || 90);
+
+    // Body rendering
+    const bodyEl = $('sheetBody');
+    bodyEl.setAttribute('dir', dir);
+    bodyEl.style.fontSize = `${state.fontSize}px`;
+    bodyEl.classList.toggle('two-columns', state.twoColumns);
+    bodyEl.innerHTML = '';
+
+    const uniqueChords = new Set();
+    const lines = (song.body || '').split('\n');
+
+    // Group lines into logical blocks (for clean 2-column breaks)
+    let blockEl = createBlockEl(false);
+    let inChorus = false;
+
+    function flushBlock() {
+      if (blockEl.childNodes.length > 0) bodyEl.appendChild(blockEl);
+    }
+    function createBlockEl(chorus) {
+      const d = document.createElement('div');
+      d.className = chorus ? 'song-block chorus-box' : 'song-block';
+      return d;
+    }
+
+    for (const rawLine of lines) {
+      const t = rawLine.trim();
+      if (!t) {
+        flushBlock();
+        blockEl = createBlockEl(inChorus);
+        continue;
+      }
+      if (/^\{(soc|start_of_chorus)\}$/i.test(t)) {
+        flushBlock();
+        inChorus = true;
+        blockEl = createBlockEl(true);
+        continue;
+      }
+      if (/^\{(eoc|end_of_chorus)\}$/i.test(t)) {
+        flushBlock();
+        inChorus = false;
+        blockEl = createBlockEl(false);
+        continue;
+      }
+      const cM = t.match(/^\{(?:c|comment)\s*:\s*([^}]+)\}$/i);
+      if (cM) {
+        if (blockEl.childNodes.length > 0) {
+          flushBlock();
+          blockEl = createBlockEl(inChorus);
+        }
+        const lbl = document.createElement('div');
+        lbl.className = 'section-label';
+        lbl.setAttribute('dir', HEBREW_RE.test(cM[1]) ? 'rtl' : dir);
+        lbl.textContent = cM[1].trim();
+        blockEl.appendChild(lbl);
+        continue;
+      }
+      if (/^\{.*\}$/.test(t)) continue;
+
+      const hasHeb = HEBREW_RE.test(t);
+      const isChordOnly = /^(\[[^\]]+\][\s|]*)+$/.test(t);
+      const lineDir = hasHeb ? 'rtl' : (isChordOnly ? 'ltr' : 'ltr');
+
+      const lineEl = document.createElement('div');
+      lineEl.className = 'song-line';
+      lineEl.setAttribute('dir', lineDir);
+      if (isChordOnly) {
+        lineEl.style.gap = '0.8rem';
+        lineEl.style.justifyContent = dir === 'rtl' ? 'flex-end' : 'flex-start';
+      }
+
+      const pairs = parseChordProLine(t, displayOffset, state.useFlats);
+      const hasAnyChord = pairs.some(p => p.chord);
+
+      for (const p of pairs) {
+        if (p.chord && isChordToken(p.chord.split(/\s+/)[0])) {
+          uniqueChords.add(p.chord.split(/\s+/)[0]);
+        }
+        if (isChordOnly && !p.chord && !p.text.trim()) continue;
+
+        const pairEl = document.createElement('span');
+        pairEl.className = 'chord-pair';
+
+        if (hasAnyChord) {
+          const chEl = document.createElement('span');
+          chEl.className = 'chord-tag';
+          chEl.textContent = p.chord || ' ';
+          if (p.chord) {
+            chEl.title = 'לחץ לשמיעת האקורד';
+            chEl.addEventListener('click', () => playChordStrum(p.chord));
+          }
+          pairEl.appendChild(chEl);
+        }
+
+        if (!isChordOnly || p.text.trim()) {
+          const lyEl = document.createElement('span');
+          lyEl.className = 'lyric-seg';
+          lyEl.textContent = p.text || '';
+          pairEl.appendChild(lyEl);
+        }
+        lineEl.appendChild(pairEl);
+      }
+      blockEl.appendChild(lineEl);
+    }
+    flushBlock();
+
+    // Update Guitar Chord Diagrams strip
+    const grid = $('chordsGrid');
+    if (uniqueChords.size === 0) {
+      grid.innerHTML = '<div class="text-xs opacity-60 py-2">לא זוהו אקורדים בשיר זה</div>';
+    } else {
+      grid.innerHTML = [...uniqueChords].map(buildChordSvg).join('');
+      grid.querySelectorAll('[data-play-chord]').forEach(card => {
+        card.addEventListener('click', () => playChordStrum(card.dataset.playChord));
+      });
+    }
+    $('chordsCapoHint').textContent = capo > 0 ? `צורות נגינה עם קאפו בשריג ${capo}` : 'צורות נגינה פתוחות';
+
+    requestAnimationFrame(resizeDrawCanvas);
+  }
+
+  function applyThemeAndPanels() {
+    document.body.classList.toggle('stage-dark', state.stageDark);
+    document.body.classList.toggle('stage-light', !state.stageDark);
+
+    $('sidebar').classList.toggle('hidden', !state.sidebarOpen);
+    $('chordsPanel').classList.toggle('hidden', !state.showChordsPanel);
+    $('notesPanel').classList.toggle('hidden', !state.showNotesPanel);
+    $('drawToolbar').classList.toggle('hidden', !state.drawingMode);
+    $('drawCanvas').classList.toggle('drawing-active', state.drawingMode);
+    $('pedalModeSelect').value = state.pedalMode;
+
+    const themeIcon = $('btnThemeToggle').querySelector('i');
+    if (themeIcon) {
+      themeIcon.setAttribute('data-lucide', state.stageDark ? 'sun' : 'moon');
+      if (window.lucide) lucide.createIcons();
+    }
+  }
+
+  function renderAll() {
+    applyThemeAndPanels();
+    renderSidebar();
+    renderStage();
+  }
+
+  function toggleSidebar(force) {
+    state.sidebarOpen = force !== undefined ? force : !state.sidebarOpen;
+    applyThemeAndPanels();
+    setTimeout(resizeDrawCanvas, 220);
+  }
+
+  // ==================== MODALS ====================
+  function openQuickSearch() {
+    $('quickSearchModal').classList.remove('hidden');
+    $('quickSearchModal').classList.add('flex');
+    $('quickSearchInput').value = '';
+    renderQuickSearchResults('');
+    setTimeout(() => $('quickSearchInput').focus(), 40);
+  }
+
+  function renderQuickSearchResults(q) {
+    const query = q.trim().toLowerCase();
+    const matches = state.songs.filter(s =>
+      !query ||
+      (s.title || '').toLowerCase().includes(query) ||
+      (s.artist || '').toLowerCase().includes(query) ||
+      (s.tags || []).some(t => t.toLowerCase().includes(query)) ||
+      (s.body || '').toLowerCase().includes(query)
+    ).slice(0, 15);
+
+    const box = $('quickSearchResults');
+    box.innerHTML = '';
+    if (!matches.length) {
+      box.innerHTML = '<div class="text-center py-6 text-xs opacity-60">לא נמצא שיר מתאים</div>';
+      return;
+    }
+    matches.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'w-full text-right px-3 py-2.5 rounded-xl hover:bg-amber-500/15 transition flex items-center justify-between gap-2';
+      btn.innerHTML = `
+        <div class="min-w-0">
+          <div class="font-bold text-sm truncate">${escapeHtml(s.title)}</div>
+          <div class="text-xs opacity-70 truncate">${escapeHtml(s.artist || '')}</div>
+        </div>
+        <span class="text-xs font-mono font-bold text-amber-600 shrink-0">${escapeHtml(s.key || '')}</span>
+      `;
+      btn.addEventListener('click', () => {
+        $('quickSearchModal').classList.add('hidden');
+        $('quickSearchModal').classList.remove('flex');
+        selectSong(s.id, false);
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function chordProToVisual(chordProBody) {
+    const out = [];
+    for (const line of (chordProBody || '').split('\n')) {
+      const t = line.trim();
+      const cM = t.match(/^\{(?:c|comment)\s*:\s*([^}]+)\}$/i);
+      if (cM) { out.push(cM[1].trim() + ':'); continue; }
+      if (/^\{(soc|eoc|start_of_chorus|end_of_chorus)\}$/i.test(t)) continue;
+      if (!t) { out.push(''); continue; }
+      const pairs = parseChordProLine(t, 0, state.useFlats);
+      const hasChords = pairs.some(p => p.chord);
+      if (!hasChords) { out.push(t); continue; }
+      const isChordOnly = /^(\[[^\]]+\][\s|]*)+$/.test(t);
+      if (isChordOnly) {
+        out.push(pairs.map(p => p.chord).filter(Boolean).join('   '));
+        continue;
+      }
+      let chordLine = '';
+      let lyricLine = '';
+      for (const p of pairs) {
+        const c = p.chord || '';
+        const l = p.text || '';
+        const w = Math.max(c.length + (c ? 1 : 0), l.length);
+        chordLine += c.padEnd(w, ' ');
+        lyricLine += l.padEnd(w, ' ');
+      }
+      out.push(chordLine.trimEnd());
+      out.push(lyricLine.trimEnd());
+    }
+    return out.join('\n');
+  }
+
+  function getEditorBodyAsChordPro() {
+    const raw = $('editBody').value;
+    if (state.editorMode === 'chordpro') return raw.trim();
+    return convertRawTextToSongData(raw).body;
+  }
+
+  function setEditorMode(mode, convertCurrent = true) {
+    const prev = state.editorMode;
+    if (convertCurrent && prev !== mode) {
+      const curVal = $('editBody').value;
+      if (curVal.trim()) {
+        if (mode === 'visual' && prev === 'chordpro') {
+          $('editBody').value = chordProToVisual(curVal);
+        } else if (mode === 'chordpro' && prev === 'visual') {
+          $('editBody').value = convertRawTextToSongData(curVal).body;
+        }
+      }
+    }
+    state.editorMode = mode;
+    const isVis = mode === 'visual';
+    $('btnModeVisualEdit').className = isVis
+      ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition'
+      : 'px-2.5 py-1 rounded-lg text-xs font-bold opacity-75 hover:opacity-100 transition';
+    $('btnModeChordProEdit').className = !isVis
+      ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition'
+      : 'px-2.5 py-1 rounded-lg text-xs font-bold opacity-75 hover:opacity-100 transition';
+    $('editorModeHint').textContent = isVis
+      ? 'הזז אקורדים ברווחים או תקן מילים בחופשיות — התצוגה מתעדכנת בזמן אמת'
+      : 'עריכה ישירה של סוגריים מרובעים [Am] צמודים להברה';
+    renderModalLivePreview();
+  }
+
+  function renderModalLivePreview() {
+    const box = $('modalLivePreview');
+    if (!box) return;
+    const cpBody = getEditorBodyAsChordPro();
+    const dirSel = $('editDir').value;
+    const dir = (dirSel === 'rtl' || dirSel === 'ltr')
+      ? dirSel
+      : (HEBREW_RE.test(cpBody) ? 'rtl' : 'ltr');
+    $('modalPreviewDir').textContent = dir.toUpperCase();
+    box.setAttribute('dir', dir);
+    box.innerHTML = '';
+
+    if (!cpBody.trim()) {
+      box.innerHTML = '<div class="text-xs opacity-50 py-8 text-center">התצוגה המקדימה תופיע כאן בזמן העריכה</div>';
+      return;
+    }
+
+    for (const rawLine of cpBody.split('\n')) {
+      const t = rawLine.trim();
+      if (!t) {
+        const sp = document.createElement('div');
+        sp.className = 'h-2.5';
+        box.appendChild(sp);
+        continue;
+      }
+      const cM = t.match(/^\{(?:c|comment)\s*:\s*([^}]+)\}$/i);
+      if (cM) {
+        const lbl = document.createElement('div');
+        lbl.className = 'section-label text-xs mt-2';
+        lbl.textContent = cM[1].trim();
+        box.appendChild(lbl);
+        continue;
+      }
+      if (/^\{.*\}$/.test(t)) continue;
+
+      const hasHeb = HEBREW_RE.test(t);
+      const isChordOnly = /^(\[[^\]]+\][\s|]*)+$/.test(t);
+      const lineEl = document.createElement('div');
+      lineEl.className = 'song-line';
+      lineEl.setAttribute('dir', hasHeb ? 'rtl' : 'ltr');
+      if (isChordOnly) {
+        lineEl.style.gap = '0.6rem';
+        lineEl.style.justifyContent = dir === 'rtl' ? 'flex-end' : 'flex-start';
+      }
+      const pairs = parseChordProLine(t, 0, state.useFlats);
+      const hasAnyChord = pairs.some(p => p.chord);
+      for (const p of pairs) {
+        if (isChordOnly && !p.chord && !p.text.trim()) continue;
+        const pairEl = document.createElement('span');
+        pairEl.className = 'chord-pair';
+        if (hasAnyChord) {
+          const ch = document.createElement('span');
+          ch.className = 'chord-tag';
+          ch.textContent = p.chord || ' ';
+          pairEl.appendChild(ch);
+        }
+        if (!isChordOnly || p.text.trim()) {
+          const ly = document.createElement('span');
+          ly.className = 'lyric-seg';
+          ly.textContent = p.text || '';
+          pairEl.appendChild(ly);
+        }
+        lineEl.appendChild(pairEl);
+      }
+      box.appendChild(lineEl);
+    }
+  }
+
+  function openImportEditModal(songToEdit = null) {
+    state.editingSongId = songToEdit ? songToEdit.id : null;
+    $('modalImportStatus').classList.add('hidden');
+
+    if (songToEdit) {
+      $('modalEditorTitle').textContent = `עריכת שיר: ${songToEdit.title}`;
+      $('editTitle').value = songToEdit.title || '';
+      $('editArtist').value = songToEdit.artist || '';
+      $('editKey').value = songToEdit.key || '';
+      $('editBpm').value = songToEdit.bpm || '';
+      $('editTags').value = (songToEdit.tags || []).join(', ');
+      $('editDir').value = songToEdit.dir || 'auto';
+      state.editorMode = 'visual';
+      $('editBody').value = chordProToVisual(songToEdit.body || '');
+      $('btnDeleteCurrentSong').classList.remove('hidden');
+    } else {
+      $('modalEditorTitle').textContent = 'הוספה וייבוא שיר חדש';
+      $('editTitle').value = '';
+      $('editArtist').value = '';
+      $('editKey').value = '';
+      $('editBpm').value = '90';
+      $('editTags').value = 'שירה בציבור';
+      $('editDir').value = 'auto';
+      state.editorMode = 'visual';
+      $('editBody').value = '';
+      $('btnDeleteCurrentSong').classList.add('hidden');
+    }
+
+    setEditorMode(state.editorMode, false);
+    $('importEditModal').classList.remove('hidden');
+    $('importEditModal').classList.add('flex');
+  }
+
+  function closeImportEditModal() {
+    $('importEditModal').classList.add('hidden');
+    $('importEditModal').classList.remove('flex');
+  }
+
+  function openAddToSetModal(songId) {
+    state.addToSetSongId = songId;
+    const box = $('addToSetList');
+    box.innerHTML = '';
+    if (!state.sets.length) {
+      box.innerHTML = '<div class="text-xs opacity-70 p-3 text-center">צור תחילה סט בלשונית הסטים.</div>';
+    } else {
+      state.sets.forEach(st => {
+        const exists = st.songIds.includes(songId);
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-right px-3 py-2 rounded-xl surface-muted hover:bg-amber-500/20 text-xs font-bold flex items-center justify-between';
+        btn.innerHTML = `<span>${escapeHtml(st.name)}</span><span class="text-[11px] opacity-70">${exists ? 'כבר בסט ✓' : '+ הוסף'}</span>`;
+        btn.addEventListener('click', () => {
+          if (!st.songIds.includes(songId)) {
+            st.songIds.push(songId);
+            persistState();
+            renderSidebar();
+            showToast(`נוסף לסט: ${st.name}`);
+          }
+          $('addToSetModal').classList.add('hidden');
+          $('addToSetModal').classList.remove('flex');
+        });
+        box.appendChild(btn);
+      });
+    }
+    $('addToSetModal').classList.remove('hidden');
+    $('addToSetModal').classList.add('flex');
+  }
+
+  function openCrowdMode() {
+    const song = getActiveSong();
+    if (!song) return;
+    const dir = detectDirection(song);
+    $('crowdTitle').textContent = song.title;
+    $('crowdArtist').textContent = song.artist || '';
+    const body = $('crowdBody');
+    body.setAttribute('dir', dir);
+    body.style.textAlign = dir === 'rtl' ? 'right' : 'left';
+    body.style.fontSize = `${state.crowdFontSize}px`;
+    const cleanLines = (song.body || '').split('\n').map(l => {
+      const t = l.trim();
+      const cM = t.match(/^\{(?:c|comment)\s*:\s*([^}]+)\}$/i);
+      if (cM) return `<div class="text-amber-400 text-base font-bold pt-4">${escapeHtml(cM[1])}</div>`;
+      if (/^\{.*\}$/.test(t)) return '';
+      const stripped = t.replace(/\[[^\]]+\]/g, '').trim();
+      return stripped ? `<div>${escapeHtml(stripped)}</div>` : '<div class="h-3"></div>';
+    }).join('');
+    body.innerHTML = cleanLines;
+    $('crowdModal').classList.remove('hidden');
+    $('crowdModal').classList.add('flex');
+  }
+
+  function downloadText(content, filename, mime = 'text/plain;charset=utf-8') {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  $('btnToggleSidebar').addEventListener('click', () => toggleSidebar());
+  $('btnQuickSearch').addEventListener('click', openQuickSearch);
+  $('btnCloseQuickSearch').addEventListener('click', () => {
+    $('quickSearchModal').classList.add('hidden');
+    $('quickSearchModal').classList.remove('flex');
+  });
+  $('quickSearchInput').addEventListener('input', (e) => renderQuickSearchResults(e.target.value));
+
+  $('btnReturnToSet').addEventListener('click', () => {
+    if (!state.returnSetContext) return;
+    state.activeSetId = state.returnSetContext.setId;
+    const targetSong = state.returnSetContext.songId;
+    state.returnSetContext = null;
+    selectSong(targetSong, true);
+    showToast('חזרת לנקודה בסט');
+  });
+
+  function stepSong(delta) {
+    const song = getActiveSong();
+    if (!song) return;
+    const setObj = getActiveSet();
+    const list = (setObj && setObj.songIds.includes(song.id)) ? setObj.songIds : state.songs.map(s => s.id);
+    const idx = list.indexOf(song.id);
+    const next = idx + delta;
+    if (next >= 0 && next < list.length) selectSong(list[next], Boolean(setObj && setObj.songIds.includes(song.id)));
+  }
+  $('btnPrevSong').addEventListener('click', () => stepSong(-1));
+  $('btnNextSong').addEventListener('click', () => stepSong(1));
+
+  // Sidebar tabs & filters
+  document.querySelectorAll('.side-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.sideTab;
+      document.querySelectorAll('.side-tab-btn').forEach(b => {
+        b.className = 'side-tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold surface-muted flex items-center justify-center gap-1.5';
+      });
+      btn.className = 'side-tab-btn flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 flex items-center justify-center gap-1.5';
+      $('side-songs').classList.toggle('hidden', target !== 'songs');
+      $('side-songs').classList.toggle('flex', target === 'songs');
+      $('side-sets').classList.toggle('hidden', target !== 'sets');
+      $('side-sets').classList.toggle('flex', target === 'sets');
+    });
+  });
+  $('sidebarSearch').addEventListener('input', renderSidebar);
+  $('filterLang').addEventListener('change', renderSidebar);
+  $('filterTag').addEventListener('change', renderSidebar);
+
+  $('btnCreateSet').addEventListener('click', () => {
+    const name = $('newSetNameInput').value.trim();
+    if (!name) return showToast('הזן שם לסט החדש', true);
+    const newSet = { id: 'set_' + Date.now(), name, songIds: [] };
+    state.sets.unshift(newSet);
+    state.activeSetId = newSet.id;
+    $('newSetNameInput').value = '';
+    persistState();
+    renderSidebar();
+    showToast(`נוצר סט: ${name}`);
+  });
+
+  // Transpose, Capo & Save personal key
+  $('btnTransUp').addEventListener('click', () => {
+    const s = getActiveSong();
+    if (!s) return;
+    s.transpose = Math.min(11, (s.transpose || 0) + 1);
+    renderStage();
+  });
+  $('btnTransDown').addEventListener('click', () => {
+    const s = getActiveSong();
+    if (!s) return;
+    s.transpose = Math.max(-11, (s.transpose || 0) - 1);
+    renderStage();
+  });
+  $('btnFlatSharp').addEventListener('click', () => {
+    state.useFlats = !state.useFlats;
+    persistState();
+    renderStage();
+  });
+  $('capoSelect').addEventListener('change', (e) => {
+    const s = getActiveSong();
+    if (!s) return;
+    s.capo = Number(e.target.value) || 0;
+    renderStage();
+  });
+  $('btnSaveKeyPref').addEventListener('click', () => {
+    persistState();
+    renderSidebar();
+    showToast('הסולם והקאפו האישיים נשמרו לשיר זה');
+  });
+
+  // Auto-scroll & Metronome
+  $('btnAutoScroll').addEventListener('click', startAutoScroll);
+  $('scrollSpeedRange').addEventListener('input', (e) => {
+    const s = getActiveSong();
+    if (s) { s.scrollSpeed = Number(e.target.value); persistState(); }
+  });
+  $('btnMetronome').addEventListener('click', () => metroRunning ? stopMetronome() : startMetronome());
+  $('timeSigSelect').addEventListener('change', () => { if (metroRunning) startMetronome(); });
+  $('btnTapTempo').addEventListener('click', () => {
+    const now = performance.now();
+    if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+    tapTimes.push(now);
+    if (tapTimes.length > 5) tapTimes.shift();
+    if (tapTimes.length >= 2) {
+      const diffs = [];
+      for (let i = 1; i < tapTimes.length; i++) diffs.push(tapTimes[i] - tapTimes[i - 1]);
+      const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+      const bpm = Math.max(40, Math.min(220, Math.round(60000 / avg)));
+      const s = getActiveSong();
+      if (s) { s.bpm = bpm; persistState(); }
+      $('lblBpm').textContent = String(bpm);
+      $('sheetBpmPill').textContent = `${bpm} BPM`;
+      $('sheetBpmPill').classList.remove('hidden');
+      if (metroRunning) startMetronome();
+    }
+  });
+
+  // Display, Notes, Chords Panel, Drawing
+  $('btnToggleChordsPanel').addEventListener('click', () => {
+    state.showChordsPanel = !state.showChordsPanel;
+    applyThemeAndPanels();
+  });
+  $('btnToggleNotes').addEventListener('click', () => {
+    state.showNotesPanel = !state.showNotesPanel;
+    applyThemeAndPanels();
+  });
+  $('btnCloseNotes').addEventListener('click', () => {
+    state.showNotesPanel = false;
+    applyThemeAndPanels();
+  });
+  $('songNotesInput').addEventListener('input', (e) => {
+    const s = getActiveSong();
+    if (!s) return;
+    s.notes = e.target.value;
+    persistState();
+    const inline = $('sheetInlineNote');
+    if (s.notes.trim()) {
+      inline.textContent = `הערת ביצוע: ${s.notes.trim()}`;
+      inline.classList.remove('hidden');
+    } else {
+      inline.classList.add('hidden');
+    }
+  });
+
+  $('btnToggleDraw').addEventListener('click', () => {
+    state.drawingMode = !state.drawingMode;
+    applyThemeAndPanels();
+    resizeDrawCanvas();
+  });
+  $('btnDrawDone').addEventListener('click', () => {
+    state.drawingMode = false;
+    applyThemeAndPanels();
+  });
+  document.querySelectorAll('.pen-color-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.penColor = btn.dataset.penColor;
+      document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-amber-500'));
+      btn.classList.add('ring-2', 'ring-offset-1', 'ring-amber-500');
+    });
+  });
+  $('penSizeSelect').addEventListener('change', (e) => { state.penSize = Number(e.target.value) || 5; });
+  $('btnDrawUndo').addEventListener('click', () => {
+    const s = getActiveSong();
+    if (s && Array.isArray(s.drawings) && s.drawings.length) {
+      s.drawings.pop();
+      persistState();
+      redrawAnnotations();
+    }
+  });
+  $('btnDrawClear').addEventListener('click', () => {
+    const s = getActiveSong();
+    if (s) {
+      s.drawings = [];
+      persistState();
+      redrawAnnotations();
+    }
+  });
+
+  $('btnToggleCols').addEventListener('click', () => {
+    state.twoColumns = !state.twoColumns;
+    persistState();
+    renderStage();
+  });
+  $('btnFontPlus').addEventListener('click', () => {
+    state.fontSize = Math.min(34, state.fontSize + 2);
+    persistState();
+    renderStage();
+  });
+  $('btnFontMinus').addEventListener('click', () => {
+    state.fontSize = Math.max(13, state.fontSize - 2);
+    persistState();
+    renderStage();
+  });
+  $('btnThemeToggle').addEventListener('click', () => {
+    state.stageDark = !state.stageDark;
+    persistState();
+    applyThemeAndPanels();
+  });
+
+  // Import / Edit Modal
+  $('btnOpenImport').addEventListener('click', () => openImportEditModal(null));
+  $('btnEditSong').addEventListener('click', () => {
+    const s = getActiveSong();
+    if (s) openImportEditModal(s);
+  });
+  $('btnCloseImportModal').addEventListener('click', closeImportEditModal);
+  $('btnCancelEdit').addEventListener('click', closeImportEditModal);
+
+  $('btnModeVisualEdit').addEventListener('click', () => setEditorMode('visual', true));
+  $('btnModeChordProEdit').addEventListener('click', () => setEditorMode('chordpro', true));
+  $('editBody').addEventListener('input', renderModalLivePreview);
+  $('editDir').addEventListener('change', renderModalLivePreview);
+
+  $('btnModalSwapTA').addEventListener('click', () => {
+    const t = $('editTitle').value;
+    $('editTitle').value = $('editArtist').value;
+    $('editArtist').value = t;
+  });
+
+  $('btnConvertPasted').addEventListener('click', () => {
+    const raw = $('editBody').value;
+    if (!raw.trim()) return showToast('הדבק טקסט שיר תחילה', true);
+    const res = convertRawTextToSongData(raw);
+    if (res.title && !$('editTitle').value.trim()) $('editTitle').value = res.title;
+    if (res.artist && !$('editArtist').value.trim()) $('editArtist').value = res.artist;
+    if (res.key && !$('editKey').value.trim()) $('editKey').value = res.key;
+    $('editBody').value = state.editorMode === 'visual' ? chordProToVisual(res.body) : res.body;
+    renderModalLivePreview();
+    $('modalImportStatus').textContent = 'הטקסט הומר ונוקו שורות מיותרות — ניתן לתקן ידנית ולראות בתצוגה המקדימה.';
+    $('modalImportStatus').classList.remove('hidden');
+  });
+
+  const pdfDrop = $('modalPdfDrop');
+  pdfDrop.addEventListener('click', () => $('modalPdfInput').click());
+  pdfDrop.addEventListener('dragover', (e) => { e.preventDefault(); pdfDrop.classList.add('border-amber-500'); });
+  pdfDrop.addEventListener('dragleave', () => pdfDrop.classList.remove('border-amber-500'));
+  pdfDrop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    pdfDrop.classList.remove('border-amber-500');
+    const file = e.dataTransfer?.files?.[0];
+    if (file && (/\.pdf$/i.test(file.name) || file.type === 'application/pdf')) extractPdfForModal(file);
+  });
+  $('modalPdfInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (file) extractPdfForModal(file);
+    e.target.value = '';
+  });
+
+  $('modalTextFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const content = await file.text();
+    const raw = /\.html?$/i.test(file.name) ? extractFromHtmlText(content) : content;
+    const res = convertRawTextToSongData(raw);
+    $('editTitle').value = res.title || file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    $('editArtist').value = res.artist || '';
+    $('editKey').value = res.key || '';
+    $('editBody').value = state.editorMode === 'visual' ? chordProToVisual(res.body) : res.body;
+    renderModalLivePreview();
+    $('modalImportStatus').textContent = `יובא הקובץ ${file.name} בהצלחה.`;
+    $('modalImportStatus').classList.remove('hidden');
+    e.target.value = '';
+  });
+
+  $('btnSaveSong').addEventListener('click', () => {
+    const title = $('editTitle').value.trim();
+    const body = getEditorBodyAsChordPro();
+    if (!title) return showToast('הזן שם לשיר', true);
+    if (!body) return showToast('תוכן השיר ריק', true);
+
+    const tags = $('editTags').value.split(',').map(t => t.trim()).filter(Boolean);
+    const data = {
+      title,
+      artist: $('editArtist').value.trim(),
+      key: $('editKey').value.trim(),
+      bpm: Number($('editBpm').value) || 90,
+      tags,
+      dir: $('editDir').value,
+      body
+    };
+
+    if (state.editingSongId) {
+      const existing = state.songs.find(s => s.id === state.editingSongId);
+      if (existing) Object.assign(existing, data);
+      showToast('השיר עודכן');
+    } else {
+      const newSong = {
+        id: 'song_' + Date.now(),
+        transpose: 0,
+        capo: 0,
+        scrollSpeed: 28,
+        notes: '',
+        drawings: [],
+        ...data
+      };
+      state.songs.unshift(newSong);
+      state.activeSongId = newSong.id;
+      showToast(`השיר "${title}" נוסף לספרייה`);
+    }
+
+    persistState();
+    closeImportEditModal();
+    renderAll();
+  });
+
+  $('btnDeleteCurrentSong').addEventListener('click', () => {
+    if (!state.editingSongId) return;
+    const id = state.editingSongId;
+    state.songs = state.songs.filter(s => s.id !== id);
+    state.sets.forEach(st => { st.songIds = st.songIds.filter(x => x !== id); });
+    state.activeSongId = state.songs[0]?.id || null;
+    persistState();
+    closeImportEditModal();
+    renderAll();
+    showToast('השיר נמחק מהספרייה');
+  });
+
+  // Crowd Mode
+  $('btnCrowdMode').addEventListener('click', openCrowdMode);
+  $('btnCloseCrowd').addEventListener('click', () => {
+    $('crowdModal').classList.add('hidden');
+    $('crowdModal').classList.remove('flex');
+  });
+  $('btnCrowdFontUp').addEventListener('click', () => {
+    state.crowdFontSize = Math.min(54, state.crowdFontSize + 4);
+    $('crowdBody').style.fontSize = `${state.crowdFontSize}px`;
+  });
+  $('btnCrowdFontDown').addEventListener('click', () => {
+    state.crowdFontSize = Math.max(18, state.crowdFontSize - 4);
+    $('crowdBody').style.fontSize = `${state.crowdFontSize}px`;
+  });
+
+  // Settings, Backup & ChordPro Export
+  $('btnBackupModal').addEventListener('click', () => {
+    $('settingsModal').classList.remove('hidden');
+    $('settingsModal').classList.add('flex');
+  });
+  $('btnCloseSettings').addEventListener('click', () => {
+    $('settingsModal').classList.add('hidden');
+    $('settingsModal').classList.remove('flex');
+  });
+  $('btnCloseAddToSet').addEventListener('click', () => {
+    $('addToSetModal').classList.add('hidden');
+    $('addToSetModal').classList.remove('flex');
+  });
+  $('pedalModeSelect').addEventListener('change', (e) => {
+    state.pedalMode = e.target.value;
+    persistState();
+    showToast('הגדרת הפדאל נשמרה');
+  });
+
+  $('btnExportBackup').addEventListener('click', () => {
+    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets }, null, 2);
+    downloadText(payload, 'shiralive_backup.json', 'application/json');
+    showToast('קובץ הגיבוי הורד בהצלחה');
+  });
+
+  $('importBackupInput').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (Array.isArray(parsed.songs) && parsed.songs.length) {
+        state.songs = parsed.songs;
+        state.sets = Array.isArray(parsed.sets) ? parsed.sets : [];
+        state.activeSongId = state.songs[0].id;
+        persistState();
+        renderAll();
+        showToast(`שוחזרו ${state.songs.length} שירים מהגיבוי`);
+      } else {
+        showToast('קובץ גיבוי לא תקין', true);
+      }
+    } catch (err) {
+      showToast('לא ניתן היה לקרוא את קובץ הגיבוי', true);
+    }
+    e.target.value = '';
+  });
+
+  $('btnExportCurrentPro').addEventListener('click', () => {
+    const s = getActiveSong();
+    if (!s) return;
+    const h = [];
+    if (s.title) h.push(`{title: ${s.title}}`);
+    if (s.artist) h.push(`{artist: ${s.artist}}`);
+    if (s.key) h.push(`{key: ${transposeChord(s.key, s.transpose || 0, state.useFlats)}}`);
+    if (s.capo > 0) h.push(`{capo: ${s.capo}}`);
+    if (s.bpm) h.push(`{tempo: ${s.bpm}}`);
+    const body = (s.body || '').replace(/\[([^\]]+)\]/g, (_, c) =>
+      isChordToken(c.trim().split(/\s+/)[0]) ? `[${transposeChord(c.trim(), s.transpose || 0, state.useFlats)}]` : `[${c}]`
+    );
+    const fname = (s.title || 'song').replace(/[\\/:*?"<>|]+/g, '') + '.pro';
+    downloadText(h.join('\n') + '\n\n' + body, fname);
+    showToast(`יוצא הקובץ ${fname}`);
+  });
+
+  // Bluetooth Pedal & Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    if (e.key === '/') {
+      e.preventDefault();
+      openQuickSearch();
+      return;
+    }
+    if (e.key === 'Escape') {
+      ['quickSearchModal','importEditModal','crowdModal','settingsModal','addToSetModal'].forEach(id => {
+        $(id).classList.add('hidden');
+        $(id).classList.remove('flex');
+      });
+      return;
+    }
+
+    const downKeys = ['PageDown', 'ArrowDown', 'ArrowLeft'];
+    const upKeys = ['PageUp', 'ArrowUp', 'ArrowRight'];
+
+    if (e.key === ' ' && state.pedalMode === 'autoscroll') {
+      e.preventDefault();
+      startAutoScroll();
+      return;
+    }
+
+    if (downKeys.includes(e.key)) {
+      e.preventDefault();
+      if (state.pedalMode === 'song') stepSong(1);
+      else if (state.pedalMode === 'autoscroll') startAutoScroll();
+      else $('stageScroller').scrollBy({ top: $('stageScroller').clientHeight * 0.55, behavior: 'smooth' });
+    } else if (upKeys.includes(e.key)) {
+      e.preventDefault();
+      if (state.pedalMode === 'song') stepSong(-1);
+      else if (state.pedalMode === 'autoscroll') stopAutoScroll();
+      else $('stageScroller').scrollBy({ top: -$('stageScroller').clientHeight * 0.55, behavior: 'smooth' });
+    }
+  });
+
+  window.addEventListener('resize', resizeDrawCanvas);
+
+  // ==================== IPAD WAKE LOCK & NETWORK STATUS ====================
+  let wakeLockSentinel = null;
+  let wakeLockWanted = true;
+
+  async function syncWakeLock() {
+    const statusEl = $('wakeLockStatus');
+    if (!('wakeLock' in navigator)) {
+      if (statusEl) statusEl.textContent = 'נתמך באייפד בגרסת iPadOS 16.4 ומעלה';
+      return;
+    }
+    try {
+      if (wakeLockWanted) {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+        if (statusEl) statusEl.textContent = 'פעיל — המסך יישאר דלוק בזמן ההופעה';
+      } else {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+        if (statusEl) statusEl.textContent = 'כבוי — המסך ייכבה לפי הגדרות האייפד';
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = 'ייכנס לפעולה אוטומטית בנגיעה הראשונה במסך';
+    }
+  }
+
+  $('wakeLockToggle').addEventListener('change', (e) => {
+    wakeLockWanted = e.target.checked;
+    syncWakeLock();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && wakeLockWanted) syncWakeLock();
+  });
+
+  window.addEventListener('pointerdown', () => {
+    if (wakeLockWanted && !wakeLockSentinel) syncWakeLock();
+  }, { passive: true });
+
+  function updateNetworkBadge() {
+    const el = $('offlineReadyBadge');
+    if (!el) return;
+    const online = navigator.onLine;
+    const swActive = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+    if (!online) {
+      el.textContent = 'מצב אופליין — האפליקציה פועלת מקומית ללא אינטרנט';
+    } else if (swActive) {
+      el.textContent = 'מחובר · מוכן לעבודה מלאה גם ללא אינטרנט (PWA פעיל)';
+    } else {
+      el.textContent = 'מחובר · הנתונים נשמרים מקומית על המכשיר';
+    }
+  }
+  window.addEventListener('online', updateNetworkBadge);
+  window.addEventListener('offline', updateNetworkBadge);
+
+  // ==================== INIT ====================
+  setupDrawingEvents();
+  updateNetworkBadge();
+  renderAll();
+  if (window.lucide) lucide.createIcons();
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        setTimeout(updateNetworkBadge, 800);
+      }).catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
