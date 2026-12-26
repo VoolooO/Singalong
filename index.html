@@ -766,17 +766,47 @@
 
   <!-- MODAL: BACKUP, EXPORT & PEDAL SETTINGS -->
   <div id="settingsModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="surface-panel rounded-2xl border shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-inherit flex items-center justify-between">
+    <div class="surface-panel rounded-2xl border shadow-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-inherit flex items-center justify-between shrink-0">
         <h3 class="text-base font-extrabold flex items-center gap-2">
           <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-500"></i>
-          הגדרות פדאל, גיבוי וייצוא
+          סנכרון ענן, פדאל וגיבוי
         </h3>
         <button id="btnCloseSettings" class="p-1.5 rounded-lg hover:bg-slate-500/15">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-5 space-y-4 text-xs sm:text-sm">
+      <div class="p-5 space-y-4 text-xs sm:text-sm overflow-y-auto">
+        <!-- Cloud Library Sync (Mac/PC <-> iPad) -->
+        <div class="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-3.5 space-y-2.5">
+          <div class="font-extrabold flex items-center gap-1.5 text-sm">
+            <i data-lucide="cloud" class="w-4 h-4 text-amber-600"></i>
+            סנכרון מאגר מלא בענן (מחשב ↔ אייפד)
+          </div>
+          <div class="space-y-1">
+            <label class="block text-[11px] font-bold opacity-80">כתובת בסיס הנתונים (Firebase — משותפת גם לשידור הקהל):</label>
+            <input id="syncDbUrlInput" type="url" dir="ltr" placeholder="https://your-project-default-rtdb.europe-west1.firebasedatabase.app" class="w-full text-[11px] font-mono rounded-xl surface-panel border px-2.5 py-1.5 outline-none focus:border-amber-500" />
+          </div>
+          <div class="space-y-1">
+            <label class="block text-[11px] font-bold opacity-80">מזהה סנכרון אישי (אותו מזהה במחשב ובאייפד):</label>
+            <input id="cloudSyncKeyInput" type="text" dir="ltr" maxlength="32" placeholder="למשל: yariv-songs-2026" class="w-full text-xs font-mono rounded-xl surface-panel border px-2.5 py-1.5 outline-none focus:border-amber-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button id="btnCloudPush" class="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              שמור לענן
+            </button>
+            <button id="btnCloudPull" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i>
+              משוך מהענן
+            </button>
+          </div>
+          <label class="flex items-center gap-2 text-[11px] cursor-pointer pt-0.5">
+            <input id="autoCloudPushToggle" type="checkbox" class="w-3.5 h-3.5 accent-amber-500 rounded" />
+            <span>שמירה אוטומטית לענן אחרי כל עריכה או ייבוא במכשיר זה</span>
+          </label>
+          <div id="cloudSyncStatus" class="text-[11px] opacity-80"></div>
+        </div>
         <div class="space-y-1.5">
           <label class="font-bold block">פעולת פדאל בלוטות' (PageUp / PageDown / חיצים):</label>
           <select id="pedalModeSelect" class="w-full rounded-xl surface-muted border px-3 py-2 outline-none">
@@ -1077,6 +1107,9 @@ The [C]radio re[G]minds me of my [D]home far away`
             pedalMode: parsed.pedalMode || 'scroll',
             crowdDbUrl: parsed.crowdDbUrl || '',
             crowdRoom: parsed.crowdRoom || 'SHIRA',
+            cloudSyncKey: parsed.cloudSyncKey || '',
+            autoCloudPush: Boolean(parsed.autoCloudPush),
+            lastCloudSync: parsed.lastCloudSync || '',
             broadcasting: false,
             showChordsPanel: false,
             showNotesPanel: false,
@@ -1109,6 +1142,9 @@ The [C]radio re[G]minds me of my [D]home far away`
       pedalMode: 'scroll',
       crowdDbUrl: '',
       crowdRoom: 'SHIRA',
+      cloudSyncKey: '',
+      autoCloudPush: false,
+      lastCloudSync: '',
       broadcasting: false,
       showChordsPanel: false,
       showNotesPanel: false,
@@ -1141,9 +1177,13 @@ The [C]radio re[G]minds me of my [D]home far away`
         useFlats: state.useFlats,
         pedalMode: state.pedalMode,
         crowdDbUrl: state.crowdDbUrl || '',
-        crowdRoom: state.crowdRoom || 'SHIRA'
+        crowdRoom: state.crowdRoom || 'SHIRA',
+        cloudSyncKey: state.cloudSyncKey || '',
+        autoCloudPush: Boolean(state.autoCloudPush),
+        lastCloudSync: state.lastCloudSync || ''
       }));
     } catch (e) {}
+    scheduleAutoCloudPush();
   }
 
   const $ = (id) => document.getElementById(id);
@@ -3192,6 +3232,127 @@ The [C]radio re[G]minds me of my [D]home far away`
     } catch (e) {}
   }
 
+  // ==================== CLOUD LIBRARY SYNC (PC <-> IPAD) ====================
+  let autoPushTimer = null;
+  let suppressAutoPush = false;
+
+  function sanitizeSyncKey(raw) {
+    return (raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  }
+
+  function setCloudSyncStatus(msg, isError = false) {
+    const el = $('cloudSyncStatus');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isError ? 'text-[11px] font-bold text-rose-600' : 'text-[11px] font-bold text-emerald-700';
+  }
+
+  function renderSettingsSyncInputs() {
+    if ($('syncDbUrlInput')) $('syncDbUrlInput').value = state.crowdDbUrl || '';
+    if ($('cloudSyncKeyInput')) $('cloudSyncKeyInput').value = state.cloudSyncKey || '';
+    if ($('autoCloudPushToggle')) $('autoCloudPushToggle').checked = Boolean(state.autoCloudPush);
+    if (state.lastCloudSync && $('cloudSyncStatus')) {
+      $('cloudSyncStatus').textContent = `סונכרן לאחרונה: ${state.lastCloudSync}`;
+      $('cloudSyncStatus').className = 'text-[11px] opacity-75';
+    }
+  }
+
+  async function pushLibraryToCloud(silent = false) {
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const key = sanitizeSyncKey(state.cloudSyncKey);
+    if (!db || !/^https:\/\//i.test(db)) {
+      if (!silent) setCloudSyncStatus('הזן תחילה כתובת Firebase תקינה.', true);
+      return false;
+    }
+    if (!key || key.length < 3) {
+      if (!silent) setCloudSyncStatus('הזן מזהה סנכרון אישי (לפחות 3 תווים באנגלית או ספרות).', true);
+      return false;
+    }
+    if (!silent) setCloudSyncStatus('מעלה מאגר מלא לענן...');
+    const nowStr = new Date().toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const payload = {
+      version: 2,
+      updatedAt: Date.now(),
+      updatedLabel: nowStr,
+      songs: state.songs,
+      sets: state.sets,
+      customChords: state.customChords || {}
+    };
+    try {
+      const res = await fetch(`${db}/libraries/${encodeURIComponent(key)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.lastCloudSync = nowStr;
+      suppressAutoPush = true;
+      persistState();
+      suppressAutoPush = false;
+      if (!silent) {
+        setCloudSyncStatus(`נשמרו בענן ${state.songs.length} שירים ו-${state.sets.length} סטים (${nowStr}).`);
+        showToast('המאגר נשמר בענן בהצלחה');
+      }
+      return true;
+    } catch (err) {
+      if (!silent) setCloudSyncStatus('שגיאה בשמירה לענן — ודא שכללי המסד מאפשרים גישה גם לנתיב libraries.', true);
+      return false;
+    }
+  }
+
+  async function pullLibraryFromCloud() {
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const key = sanitizeSyncKey(state.cloudSyncKey);
+    if (!db || !/^https:\/\//i.test(db)) {
+      setCloudSyncStatus('הזן תחילה כתובת Firebase תקינה.', true);
+      return;
+    }
+    if (!key || key.length < 3) {
+      setCloudSyncStatus('הזן מזהה סנכרון אישי (לפחות 3 תווים באנגלית או ספרות).', true);
+      return;
+    }
+    setCloudSyncStatus('בודק נתונים בענן...');
+    try {
+      const res = await fetch(`${db}/libraries/${encodeURIComponent(key)}.json`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !Array.isArray(data.songs) || data.songs.length === 0) {
+        setCloudSyncStatus('לא נמצא עדיין מאגר שמור תחת המזהה הזה בענן.', true);
+        return;
+      }
+      const when = data.updatedLabel || (data.updatedAt ? new Date(data.updatedAt).toLocaleString('he-IL') : '');
+      const setsCount = Array.isArray(data.sets) ? data.sets.length : 0;
+      openConfirmDialog({
+        title: 'משיכת מאגר מהענן',
+        message: `נמצאו בענן ${data.songs.length} שירים ו-${setsCount} סטים${when ? ` (עודכן ב-${when})` : ''}. להחליף את המאגר המקומי במכשיר זה בגרסה שבענן?`,
+        primaryText: 'משוך ועדכן מכשיר זה',
+        secondaryText: 'ביטול',
+        onPrimary: () => {
+          state.songs = data.songs;
+          state.sets = Array.isArray(data.sets) ? data.sets : [];
+          state.customChords = (data.customChords && typeof data.customChords === 'object') ? data.customChords : {};
+          state.activeSongId = state.songs[0]?.id || null;
+          state.lastCloudSync = new Date().toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          suppressAutoPush = true;
+          persistState();
+          suppressAutoPush = false;
+          renderAll();
+          setCloudSyncStatus(`נמשכו ${state.songs.length} שירים ו-${state.sets.length} סטים מהענן.`);
+          showToast(`המאגר עודכן מהענן (${state.songs.length} שירים)`);
+        }
+      });
+    } catch (err) {
+      setCloudSyncStatus('שגיאה במשיכה מהענן — בדוק חיבור לאינטרנט וכללי גישה.', true);
+    }
+  }
+
+  function scheduleAutoCloudPush() {
+    if (suppressAutoPush || !state.autoCloudPush) return;
+    if (!state.crowdDbUrl || !sanitizeSyncKey(state.cloudSyncKey)) return;
+    clearTimeout(autoPushTimer);
+    autoPushTimer = setTimeout(() => { pushLibraryToCloud(true); }, 2500);
+  }
+
   function openBroadcastModal() {
     renderBroadcastModalUI();
     $('broadcastModal').classList.remove('hidden');
@@ -3810,10 +3971,47 @@ The [C]radio re[G]minds me of my [D]home far away`
     $('crowdBody').style.fontSize = `${state.crowdFontSize}px`;
   });
 
-  // Settings, Backup & ChordPro Export
+  // Settings, Cloud Sync, Backup & ChordPro Export
   $('btnBackupModal').addEventListener('click', () => {
+    renderSettingsSyncInputs();
     $('settingsModal').classList.remove('hidden');
     $('settingsModal').classList.add('flex');
+  });
+
+  $('syncDbUrlInput').addEventListener('change', (e) => {
+    state.crowdDbUrl = normalizeFirebaseUrl(e.target.value);
+    e.target.value = state.crowdDbUrl;
+    suppressAutoPush = true;
+    persistState();
+    suppressAutoPush = false;
+  });
+  $('cloudSyncKeyInput').addEventListener('change', (e) => {
+    state.cloudSyncKey = sanitizeSyncKey(e.target.value);
+    e.target.value = state.cloudSyncKey;
+    suppressAutoPush = true;
+    persistState();
+    suppressAutoPush = false;
+  });
+  $('autoCloudPushToggle').addEventListener('change', (e) => {
+    state.autoCloudPush = e.target.checked;
+    suppressAutoPush = true;
+    persistState();
+    suppressAutoPush = false;
+    showToast(state.autoCloudPush ? 'שמירה אוטומטית לענן הופעלה' : 'שמירה אוטומטית לענן כובתה');
+  });
+  $('btnCloudPush').addEventListener('click', () => {
+    state.crowdDbUrl = normalizeFirebaseUrl($('syncDbUrlInput').value);
+    state.cloudSyncKey = sanitizeSyncKey($('cloudSyncKeyInput').value);
+    $('syncDbUrlInput').value = state.crowdDbUrl;
+    $('cloudSyncKeyInput').value = state.cloudSyncKey;
+    pushLibraryToCloud(false);
+  });
+  $('btnCloudPull').addEventListener('click', () => {
+    state.crowdDbUrl = normalizeFirebaseUrl($('syncDbUrlInput').value);
+    state.cloudSyncKey = sanitizeSyncKey($('cloudSyncKeyInput').value);
+    $('syncDbUrlInput').value = state.crowdDbUrl;
+    $('cloudSyncKeyInput').value = state.cloudSyncKey;
+    pullLibraryFromCloud();
   });
   $('btnCloseSettings').addEventListener('click', () => {
     $('settingsModal').classList.add('hidden');
@@ -3830,7 +4028,7 @@ The [C]radio re[G]minds me of my [D]home far away`
   });
 
   $('btnExportBackup').addEventListener('click', () => {
-    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets, customChords: state.customChords || {}, crowdDbUrl: state.crowdDbUrl || '', crowdRoom: state.crowdRoom || 'SHIRA' }, null, 2);
+    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets, customChords: state.customChords || {}, crowdDbUrl: state.crowdDbUrl || '', crowdRoom: state.crowdRoom || 'SHIRA', cloudSyncKey: state.cloudSyncKey || '' }, null, 2);
     downloadText(payload, 'shiralive_backup.json', 'application/json');
     showToast('קובץ הגיבוי הורד בהצלחה');
   });
@@ -3848,6 +4046,7 @@ The [C]radio re[G]minds me of my [D]home far away`
         }
         if (parsed.crowdDbUrl) state.crowdDbUrl = parsed.crowdDbUrl;
         if (parsed.crowdRoom) state.crowdRoom = parsed.crowdRoom;
+        if (parsed.cloudSyncKey) state.cloudSyncKey = parsed.cloudSyncKey;
         state.activeSongId = state.songs[0].id;
         persistState();
         renderAll();
