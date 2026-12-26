@@ -678,8 +678,14 @@
 
         <div class="flex items-end gap-2">
           <div class="flex-1 space-y-1">
-            <label class="font-bold block text-xs">קוד חדר (קבוע לערבי השירה שלך):</label>
-            <input id="crowdRoomInput" type="text" dir="ltr" maxlength="20" placeholder="SHIRA" class="w-full text-sm font-mono font-bold uppercase rounded-xl surface-muted border px-3 py-2 outline-none focus:border-amber-500" />
+            <label class="font-bold block text-xs">קוד חדר למופע:</label>
+            <div class="flex items-center gap-1.5">
+              <input id="crowdRoomInput" type="text" dir="ltr" maxlength="20" placeholder="SHIRA" class="flex-1 min-w-0 text-sm font-mono font-bold uppercase rounded-xl surface-muted border px-3 py-2 outline-none focus:border-amber-500" />
+              <button id="btnRandomRoomCode" type="button" class="px-2.5 py-2 rounded-xl surface-muted border hover:border-amber-500 text-xs font-bold shrink-0 flex items-center gap-1" title="הגרל קוד חדש למופע">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>קוד חדש</span>
+              </button>
+            </div>
           </div>
           <button id="btnToggleBroadcast" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shrink-0 flex items-center gap-1.5 shadow-sm">
             <i data-lucide="play" class="w-4 h-4"></i>
@@ -3145,6 +3151,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     if (!force && sig === lastPublishedSignature) return true;
 
     const payload = {
+      ended: false,
       title: song.title || '',
       artist: song.artist || '',
       dir: detectDirection(song),
@@ -3165,6 +3172,24 @@ The [C]radio re[G]minds me of my [D]home far away`
       setBroadcastStatus('שגיאה בשידור לענן — בדוק את כתובת Firebase ושהמסד מוגדר במצב Test Mode.', true);
       return false;
     }
+  }
+
+  function generateRandomRoomCode() {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return `SH${num}`;
+  }
+
+  async function publishCrowdEnded(roomOverride) {
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const room = (roomOverride || state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db) return;
+    try {
+      await fetch(`${db}/rooms/${encodeURIComponent(room)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ended: true, title: '', artist: '', lines: [], updatedAt: Date.now() })
+      });
+    } catch (e) {}
   }
 
   function openBroadcastModal() {
@@ -3232,7 +3257,24 @@ The [C]radio re[G]minds me of my [D]home far away`
     };
 
     const renderGuestPayload = (data) => {
-      if (!data || !data.title) return;
+      if (!data) return;
+      if (data.ended) {
+        lastSongTitle = '';
+        setGuestStatus(false, 'השידור הסתיים');
+        $('guestConnDot').className = 'w-2 h-2 rounded-full bg-slate-400';
+        $('guestSongTitle').textContent = 'השידור הסתיים';
+        $('guestSongArtist').textContent = '';
+        const body = $('guestLyricsBody');
+        body.setAttribute('dir', 'rtl');
+        body.style.textAlign = 'center';
+        body.innerHTML = `<div class="py-16 space-y-3">
+          <div class="text-3xl">🎶</div>
+          <div class="text-xl font-extrabold text-amber-400">תודה ששרתם איתנו!</div>
+          <div class="text-sm opacity-70">השידור הופסק על ידי המנחה.</div>
+        </div>`;
+        return;
+      }
+      if (!data.title) return;
       const changed = data.title !== lastSongTitle;
       lastSongTitle = data.title;
       $('guestSongTitle').textContent = data.title;
@@ -3692,12 +3734,29 @@ The [C]radio re[G]minds me of my [D]home far away`
     closeBroadcastModal();
     openCrowdMode();
   });
-  $('btnToggleBroadcast').addEventListener('click', async () => {
+  $('btnRandomRoomCode').addEventListener('click', async () => {
+    const newCode = generateRandomRoomCode();
     if (state.broadcasting) {
+      await publishCrowdEnded(state.crowdRoom);
       state.broadcasting = false;
       lastPublishedSignature = '';
+    }
+    state.crowdRoom = newCode;
+    $('crowdRoomInput').value = newCode;
+    persistState();
+    renderBroadcastModalUI();
+    setBroadcastStatus(`נוצר קוד חדש למופע: ${newCode}. לחץ על התחל שידור כדי להפעיל ברקוד חדש.`, false);
+    showToast(`קוד חדר חדש: ${newCode}`);
+  });
+
+  $('btnToggleBroadcast').addEventListener('click', async () => {
+    if (state.broadcasting) {
+      const prevRoom = state.crowdRoom;
+      state.broadcasting = false;
+      lastPublishedSignature = '';
+      await publishCrowdEnded(prevRoom);
       renderBroadcastModalUI();
-      setBroadcastStatus('השידור הופסק.', false);
+      setBroadcastStatus('השידור הופסק ומסך הקהל נוקה עם הודעת סיום.', false);
       showToast('השידור לקהל הופסק');
       return;
     }
