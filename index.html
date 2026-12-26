@@ -15,6 +15,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
@@ -244,8 +245,10 @@
         <i data-lucide="pencil" class="w-4 h-4 text-amber-600"></i>
         <span class="hidden sm:inline">ערוך שיר</span>
       </button>
-      <button id="btnCrowdMode" class="p-2 rounded-xl surface-muted border hover:opacity-90 transition" title="מצב הקרנת מילים לקהל">
-        <i data-lucide="tv" class="w-4 h-4"></i>
+      <button id="btnCrowdMode" class="relative px-2.5 py-2 rounded-xl surface-muted border hover:border-amber-500 transition flex items-center gap-1.5 text-xs font-bold" title="שידור מילים לקהל (טלפונים או מסך)">
+        <i data-lucide="radio" class="w-4 h-4 text-emerald-600"></i>
+        <span class="hidden lg:inline">שידור לקהל</span>
+        <span id="liveBroadcastDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
       </button>
       <button id="btnBackupModal" class="p-2 rounded-xl surface-muted border hover:opacity-90 transition" title="גיבוי, פדאל והגדרות">
         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
@@ -646,6 +649,99 @@
     </div>
   </div>
 
+  <!-- MODAL: LIVE CLOUD CROWD BROADCAST -->
+  <div id="broadcastModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 z-50">
+    <div class="surface-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-inherit flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="radio" class="w-4 h-4 text-emerald-500"></i>
+          שידור מילים חי לטלפונים של הקהל
+        </h3>
+        <button id="btnCloseBroadcast" class="p-1 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3.5 overflow-y-auto text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <label class="font-bold block text-xs">כתובת בסיס הנתונים בענן (Firebase Realtime Database):</label>
+          <input id="crowdDbUrlInput" type="url" dir="ltr" placeholder="https://your-project-default-rtdb.europe-west1.firebasedatabase.app" class="w-full text-xs font-mono rounded-xl surface-muted border px-3 py-2 outline-none focus:border-amber-500" />
+          <details class="rounded-xl surface-muted border px-3 py-2 text-[11px] opacity-85">
+            <summary class="font-bold cursor-pointer">איך משיגים כתובת חינמית ב-2 דקות?</summary>
+            <ol class="list-decimal pr-4 mt-2 space-y-1 leading-relaxed">
+              <li>היכנס עם חשבון Google לאתר console.firebase.google.com וצור פרויקט חדש.</li>
+              <li>בתפריט הצד לחץ על Build ואז על Realtime Database ולחץ Create Database.</li>
+              <li>בחר שרת אירופה ובשלב הכללים בחר Start in test mode.</li>
+              <li>העתק את כתובת מסד הנתונים שמופיעה למעלה והדבק כאן פעם אחת — היא תישמר אוטומטית.</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="flex items-end gap-2">
+          <div class="flex-1 space-y-1">
+            <label class="font-bold block text-xs">קוד חדר (קבוע לערבי השירה שלך):</label>
+            <input id="crowdRoomInput" type="text" dir="ltr" maxlength="20" placeholder="SHIRA" class="w-full text-sm font-mono font-bold uppercase rounded-xl surface-muted border px-3 py-2 outline-none focus:border-amber-500" />
+          </div>
+          <button id="btnToggleBroadcast" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shrink-0 flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>התחל שידור</span>
+          </button>
+        </div>
+
+        <div id="broadcastStatusBanner" class="hidden rounded-xl px-3 py-2 text-xs font-bold border"></div>
+
+        <!-- QR & Share Card (shown while broadcasting) -->
+        <div id="crowdShareCard" class="hidden rounded-2xl surface-muted border p-3.5 space-y-3 text-center">
+          <div class="text-xs font-bold text-emerald-600">הקהל סורק מהטלפון ורואה את המילים בזמן אמת</div>
+          <div class="bg-white p-3 rounded-xl inline-block mx-auto shadow-sm">
+            <div id="crowdQrBox" class="w-[180px] h-[180px] flex items-center justify-center"></div>
+          </div>
+          <div class="space-y-1.5">
+            <input id="crowdShareUrl" type="text" readonly dir="ltr" class="w-full text-[11px] font-mono rounded-lg surface-panel border px-2.5 py-1.5 text-center outline-none" />
+            <div class="flex items-center justify-center gap-2">
+              <button id="btnCopyCrowdUrl" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                העתק קישור לשליחה בוואטסאפ
+              </button>
+              <button id="btnResendCrowdSong" class="px-3 py-1.5 rounded-lg surface-panel border hover:border-amber-500 text-xs font-bold">שדר שיר שוב</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-inherit flex items-center justify-between gap-2">
+          <span class="text-[11px] opacity-70">רוצה רק להציג מילים נקיות על המסך הזה?</span>
+          <button id="btnOpenLocalCrowd" class="px-3 py-1.5 rounded-xl surface-muted border hover:border-amber-500 text-xs font-bold shrink-0">תצוגה מקומית</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN GUEST PHONE VIEW (when opened via ?crowd=1&room=...&db=...) -->
+  <div id="guestCrowdView" class="fixed inset-0 bg-slate-950 text-white z-50 hidden flex-col">
+    <header class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-amber-400">שירה לייב</span>
+          <span id="guestConnBadge" class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+            <span id="guestConnDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="guestConnText">מתחבר לשידור...</span>
+          </span>
+        </div>
+        <div id="guestSongTitle" class="text-lg sm:text-2xl font-extrabold truncate mt-0.5">ממתין לשיר מהמנחה...</div>
+        <div id="guestSongArtist" class="text-xs opacity-70 truncate"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnGuestFontDown" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-bold">א-</button>
+        <button id="btnGuestFontUp" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-bold">א+</button>
+        <button id="btnGuestTheme" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700" title="החלף צבע רקע">
+          <i data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+    <main id="guestLyricsBody" class="flex-1 overflow-y-auto px-5 sm:px-8 py-6 max-w-3xl mx-auto w-full leading-relaxed space-y-3" style="font-size: 24px;">
+      <div class="text-center opacity-60 py-16 text-base">ברגע שהמנחה יבחר שיר, המילים יופיעו כאן אוטומטית.</div>
+    </main>
+  </div>
+
   <!-- MODAL: CROWD LYRICS PROJECTION -->
   <div id="crowdModal" class="fixed inset-0 bg-slate-950 text-white z-50 hidden flex-col">
     <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
@@ -973,6 +1069,9 @@ The [C]radio re[G]minds me of my [D]home far away`
             fontSize: parsed.fontSize || 19,
             useFlats: Boolean(parsed.useFlats),
             pedalMode: parsed.pedalMode || 'scroll',
+            crowdDbUrl: parsed.crowdDbUrl || '',
+            crowdRoom: parsed.crowdRoom || 'SHIRA',
+            broadcasting: false,
             showChordsPanel: false,
             showNotesPanel: false,
             drawingMode: false,
@@ -1002,6 +1101,9 @@ The [C]radio re[G]minds me of my [D]home far away`
       fontSize: 19,
       useFlats: false,
       pedalMode: 'scroll',
+      crowdDbUrl: '',
+      crowdRoom: 'SHIRA',
+      broadcasting: false,
       showChordsPanel: false,
       showNotesPanel: false,
       drawingMode: false,
@@ -1031,7 +1133,9 @@ The [C]radio re[G]minds me of my [D]home far away`
         twoColumns: state.twoColumns,
         fontSize: state.fontSize,
         useFlats: state.useFlats,
-        pedalMode: state.pedalMode
+        pedalMode: state.pedalMode,
+        crowdDbUrl: state.crowdDbUrl || '',
+        crowdRoom: state.crowdRoom || 'SHIRA'
       }));
     } catch (e) {}
   }
@@ -2663,6 +2767,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     }
     $('chordsCapoHint').textContent = capo > 0 ? `צורות נגינה עם קאפו בשריג ${capo}` : 'צורות נגינה פתוחות';
 
+    if (state.broadcasting) publishCrowdState(song);
     requestAnimationFrame(resizeDrawCanvas);
   }
 
@@ -2959,6 +3064,247 @@ The [C]radio re[G]minds me of my [D]home far away`
     body.innerHTML = cleanLines;
     $('crowdModal').classList.remove('hidden');
     $('crowdModal').classList.add('flex');
+  }
+
+  function normalizeFirebaseUrl(raw) {
+    return (raw || '').trim().replace(/\/+$/, '').replace(/\.json$/i, '');
+  }
+
+  function extractCleanCrowdLines(song) {
+    const out = [];
+    let inTab = false;
+    for (const rawLine of (song.body || '').split('\n')) {
+      const t = rawLine.trim();
+      if (/^\{(?:sot|start_of_tab)\}$/i.test(t)) { inTab = true; continue; }
+      if (/^\{(?:eot|end_of_tab)\}$/i.test(t)) { inTab = false; continue; }
+      if (inTab) continue;
+      const cM = t.match(/^\{(?:c|comment)\s*:\s*([^}]+)\}$/i);
+      if (cM) { out.push({ type: 'section', text: cM[1].trim() }); continue; }
+      if (/^\{.*\}$/.test(t)) continue;
+      const stripped = t.replace(/\[[^\]]+\]/g, '').replace(/\s{2,}/g, ' ').trim();
+      if (stripped) out.push({ type: 'lyric', text: stripped });
+      else out.push({ type: 'blank', text: '' });
+    }
+    return out;
+  }
+
+  let lastPublishedSignature = '';
+
+  function buildGuestShareUrl() {
+    const base = window.location.origin + window.location.pathname;
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const room = (state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    return `${base}?crowd=1&room=${encodeURIComponent(room)}&db=${encodeURIComponent(db)}`;
+  }
+
+  function setBroadcastStatus(msg, isError = false) {
+    const el = $('broadcastStatusBanner');
+    el.textContent = msg;
+    el.className = isError
+      ? 'rounded-xl px-3 py-2 text-xs font-bold border bg-rose-500/15 text-rose-600 border-rose-500/30'
+      : 'rounded-xl px-3 py-2 text-xs font-bold border bg-emerald-500/15 text-emerald-700 border-emerald-500/30';
+    el.classList.remove('hidden');
+  }
+
+  function renderBroadcastModalUI() {
+    $('crowdDbUrlInput').value = state.crowdDbUrl || '';
+    $('crowdRoomInput').value = state.crowdRoom || 'SHIRA';
+    const live = Boolean(state.broadcasting);
+    $('liveBroadcastDot').classList.toggle('hidden', !live);
+    const btn = $('btnToggleBroadcast');
+    btn.className = live
+      ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shrink-0 flex items-center gap-1.5 shadow-sm'
+      : 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shrink-0 flex items-center gap-1.5 shadow-sm';
+    btn.innerHTML = live
+      ? '<i data-lucide="square" class="w-4 h-4"></i><span>עצור שידור</span>'
+      : '<i data-lucide="play" class="w-4 h-4"></i><span>התחל שידור</span>';
+
+    $('crowdShareCard').classList.toggle('hidden', !live);
+    if (live) {
+      const shareUrl = buildGuestShareUrl();
+      $('crowdShareUrl').value = shareUrl;
+      const qrBox = $('crowdQrBox');
+      qrBox.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(qrBox, { text: shareUrl, width: 180, height: 180, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        qrBox.innerHTML = '<div class="text-xs text-slate-600 p-4">העתק את הקישור למטה ושלח לקהל</div>';
+      }
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  async function publishCrowdState(song, force = false) {
+    if (!state.broadcasting || !song) return false;
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const room = (state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db) return false;
+
+    const lines = extractCleanCrowdLines(song);
+    const sig = `${room}|${song.id}|${song.title}|${lines.length}|${(song.body || '').length}`;
+    if (!force && sig === lastPublishedSignature) return true;
+
+    const payload = {
+      title: song.title || '',
+      artist: song.artist || '',
+      dir: detectDirection(song),
+      lines,
+      updatedAt: Date.now()
+    };
+
+    try {
+      const res = await fetch(`${db}/rooms/${encodeURIComponent(room)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      lastPublishedSignature = sig;
+      return true;
+    } catch (err) {
+      setBroadcastStatus('שגיאה בשידור לענן — בדוק את כתובת Firebase ושהמסד מוגדר במצב Test Mode.', true);
+      return false;
+    }
+  }
+
+  function openBroadcastModal() {
+    renderBroadcastModalUI();
+    $('broadcastModal').classList.remove('hidden');
+    $('broadcastModal').classList.add('flex');
+  }
+
+  function closeBroadcastModal() {
+    $('broadcastModal').classList.add('hidden');
+    $('broadcastModal').classList.remove('flex');
+  }
+
+  // ==================== GUEST PHONE RECEIVER MODE ====================
+  function checkAndBootGuestMode() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('crowd') !== '1') return false;
+    const db = normalizeFirebaseUrl(params.get('db') || '');
+    const room = (params.get('room') || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db) return false;
+
+    // Hide host UI completely, show clean guest lyrics view
+    document.querySelectorAll('body > header, body > div.flex-1').forEach(el => el.classList.add('hidden'));
+    const view = $('guestCrowdView');
+    view.classList.remove('hidden');
+    view.classList.add('flex');
+
+    let guestFont = Number(localStorage.getItem('shiralive_guest_font') || 24);
+    let guestDark = localStorage.getItem('shiralive_guest_dark') !== '0';
+    let lastSongTitle = '';
+
+    const applyGuestStyle = () => {
+      $('guestLyricsBody').style.fontSize = `${guestFont}px`;
+      view.className = guestDark
+        ? 'fixed inset-0 bg-slate-950 text-white z-50 flex flex-col'
+        : 'fixed inset-0 bg-slate-50 text-slate-900 z-50 flex flex-col';
+      const hdr = view.querySelector('header');
+      hdr.className = guestDark
+        ? 'px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0'
+        : 'px-4 py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2 shrink-0';
+    };
+    applyGuestStyle();
+
+    $('btnGuestFontUp').addEventListener('click', () => {
+      guestFont = Math.min(44, guestFont + 3);
+      localStorage.setItem('shiralive_guest_font', String(guestFont));
+      applyGuestStyle();
+    });
+    $('btnGuestFontDown').addEventListener('click', () => {
+      guestFont = Math.max(15, guestFont - 3);
+      localStorage.setItem('shiralive_guest_font', String(guestFont));
+      applyGuestStyle();
+    });
+    $('btnGuestTheme').addEventListener('click', () => {
+      guestDark = !guestDark;
+      localStorage.setItem('shiralive_guest_dark', guestDark ? '1' : '0');
+      applyGuestStyle();
+    });
+
+    const setGuestStatus = (ok, text) => {
+      $('guestConnText').textContent = text;
+      $('guestConnDot').className = ok
+        ? 'w-2 h-2 rounded-full bg-emerald-400'
+        : 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+    };
+
+    const renderGuestPayload = (data) => {
+      if (!data || !data.title) return;
+      const changed = data.title !== lastSongTitle;
+      lastSongTitle = data.title;
+      $('guestSongTitle').textContent = data.title;
+      $('guestSongArtist').textContent = data.artist || '';
+      const body = $('guestLyricsBody');
+      const dir = data.dir === 'ltr' ? 'ltr' : 'rtl';
+      body.setAttribute('dir', dir);
+      body.style.textAlign = dir === 'rtl' ? 'right' : 'left';
+      const lines = Array.isArray(data.lines) ? data.lines : [];
+      body.innerHTML = lines.map(item => {
+        if (item.type === 'section') {
+          return `<div class="text-amber-500 text-base font-extrabold pt-4">${escapeHtml(item.text)}</div>`;
+        }
+        if (item.type === 'blank') return '<div class="h-3"></div>';
+        return `<div>${escapeHtml(item.text)}</div>`;
+      }).join('');
+      if (changed) body.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const roomUrl = `${db}/rooms/${encodeURIComponent(room)}.json`;
+
+    const fetchOnce = async () => {
+      try {
+        const res = await fetch(roomUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        setGuestStatus(true, 'מחובר לשידור חי');
+        if (data) renderGuestPayload(data);
+      } catch (e) {
+        setGuestStatus(false, 'מתחבר מחדש...');
+      }
+    };
+
+    let es = null;
+    const connectSSE = () => {
+      if (es) { try { es.close(); } catch (e) {} }
+      try {
+        es = new EventSource(roomUrl);
+        es.addEventListener('open', () => setGuestStatus(true, 'מחובר לשידור חי'));
+        es.addEventListener('put', (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            setGuestStatus(true, 'מחובר לשידור חי');
+            if (msg && msg.data) renderGuestPayload(msg.data);
+          } catch (e) {}
+        });
+        es.addEventListener('error', () => {
+          setGuestStatus(false, 'מתחבר מחדש...');
+        });
+      } catch (e) {
+        fetchOnce();
+      }
+    };
+
+    fetchOnce();
+    connectSSE();
+
+    // Re-sync immediately when a guest wakes their phone
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        fetchOnce();
+        connectSSE();
+      }
+    });
+    // Keep phone screen awake if supported
+    if ('wakeLock' in navigator) {
+      window.addEventListener('pointerdown', () => {
+        navigator.wakeLock.request('screen').catch(() => {});
+      }, { once: true, passive: true });
+    }
+    if (window.lucide) lucide.createIcons();
+    return true;
   }
 
   function downloadText(content, filename, mime = 'text/plain;charset=utf-8') {
@@ -3339,8 +3685,59 @@ The [C]radio re[G]minds me of my [D]home far away`
     showToast('השיר נמחק מהספרייה');
   });
 
-  // Crowd Mode
-  $('btnCrowdMode').addEventListener('click', openCrowdMode);
+  // Crowd Mode & Live Cloud Broadcast
+  $('btnCrowdMode').addEventListener('click', openBroadcastModal);
+  $('btnCloseBroadcast').addEventListener('click', closeBroadcastModal);
+  $('btnOpenLocalCrowd').addEventListener('click', () => {
+    closeBroadcastModal();
+    openCrowdMode();
+  });
+  $('btnToggleBroadcast').addEventListener('click', async () => {
+    if (state.broadcasting) {
+      state.broadcasting = false;
+      lastPublishedSignature = '';
+      renderBroadcastModalUI();
+      setBroadcastStatus('השידור הופסק.', false);
+      showToast('השידור לקהל הופסק');
+      return;
+    }
+    const db = normalizeFirebaseUrl($('crowdDbUrlInput').value);
+    const room = ($('crowdRoomInput').value || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db || !/^https:\/\//i.test(db)) {
+      setBroadcastStatus('הדבק תחילה כתובת Firebase Realtime Database תקינה שמתחילה ב-https://', true);
+      return;
+    }
+    state.crowdDbUrl = db;
+    state.crowdRoom = room;
+    state.broadcasting = true;
+    persistState();
+    setBroadcastStatus('מתחבר ומשדר את השיר הנוכחי...', false);
+    const ok = await publishCrowdState(getActiveSong(), true);
+    if (ok) {
+      renderBroadcastModalUI();
+      setBroadcastStatus(`משדר חי בחדר ${room}! כל החלפת שיר אצלך מתעדכנת אצל הקהל אוטומטית.`, false);
+      showToast('השידור החי לקהל הופעל');
+    } else {
+      state.broadcasting = false;
+      renderBroadcastModalUI();
+    }
+  });
+  $('btnCopyCrowdUrl').addEventListener('click', async () => {
+    const url = $('crowdShareUrl').value;
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('קישור הקהל הועתק ללוח');
+    } catch (e) {
+      $('crowdShareUrl').select();
+      document.execCommand('copy');
+      showToast('קישור הקהל הועתק');
+    }
+  });
+  $('btnResendCrowdSong').addEventListener('click', async () => {
+    const ok = await publishCrowdState(getActiveSong(), true);
+    if (ok) showToast('השיר הנוכחי שודר שוב לקהל');
+  });
   $('btnCloseCrowd').addEventListener('click', () => {
     $('crowdModal').classList.add('hidden');
     $('crowdModal').classList.remove('flex');
@@ -3374,7 +3771,7 @@ The [C]radio re[G]minds me of my [D]home far away`
   });
 
   $('btnExportBackup').addEventListener('click', () => {
-    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets, customChords: state.customChords || {} }, null, 2);
+    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets, customChords: state.customChords || {}, crowdDbUrl: state.crowdDbUrl || '', crowdRoom: state.crowdRoom || 'SHIRA' }, null, 2);
     downloadText(payload, 'shiralive_backup.json', 'application/json');
     showToast('קובץ הגיבוי הורד בהצלחה');
   });
@@ -3390,6 +3787,8 @@ The [C]radio re[G]minds me of my [D]home far away`
         if (parsed.customChords && typeof parsed.customChords === 'object') {
           state.customChords = { ...(state.customChords || {}), ...parsed.customChords };
         }
+        if (parsed.crowdDbUrl) state.crowdDbUrl = parsed.crowdDbUrl;
+        if (parsed.crowdRoom) state.crowdRoom = parsed.crowdRoom;
         state.activeSongId = state.songs[0].id;
         persistState();
         renderAll();
@@ -3624,10 +4023,12 @@ The [C]radio re[G]minds me of my [D]home far away`
   window.addEventListener('offline', updateNetworkBadge);
 
   // ==================== INIT ====================
-  setupDrawingEvents();
-  updateNetworkBadge();
-  renderAll();
-  if (window.lucide) lucide.createIcons();
+  if (!checkAndBootGuestMode()) {
+    setupDrawingEvents();
+    updateNetworkBadge();
+    renderAll();
+    if (window.lucide) lucide.createIcons();
+  }
 })();
 </script>
 </body>
