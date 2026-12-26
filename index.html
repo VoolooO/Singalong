@@ -286,6 +286,23 @@
             <select id="filterTag" class="flex-1 text-xs rounded-lg surface-muted border px-2 py-1.5 outline-none">
               <option value="all">כל התגיות</option>
             </select>
+            <button id="btnToggleSelectMode" class="px-2 py-1.5 rounded-lg surface-muted border hover:border-amber-500 text-xs font-bold flex items-center gap-1 shrink-0" title="סמן שירים למחיקה">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>בחר</span>
+            </button>
+          </div>
+          <div id="bulkSelectBar" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 p-2 flex items-center justify-between gap-1.5 text-xs">
+            <div class="flex items-center gap-1.5">
+              <button id="btnSelectAllVisible" class="px-2 py-1 rounded-lg surface-panel border font-bold hover:border-amber-500">בחר הכל</button>
+              <span class="font-bold opacity-80">נבחרו <span id="selectedSongsCount">0</span></span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="btnDeleteSelectedSongs" disabled class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white font-bold flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                מחק
+              </button>
+              <button id="btnCancelSelectMode" class="px-2 py-1 rounded-lg surface-panel border opacity-80 hover:opacity-100">ביטול</button>
+            </div>
           </div>
         </div>
         <div id="songsListContainer" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
@@ -500,8 +517,13 @@
             </div>
             <div class="text-[11px] opacity-80">בחר עשרות קבצי PDF, TXT, HTML או קבצי SongbookPro (.pro/.cho) יחד — כולם ייכנסו אוטומטית לספרייה.</div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <input id="bulkTagInput" type="text" placeholder="תגית לכל האצווה (אופציונלי)" class="text-xs rounded-lg surface-panel border px-2.5 py-1.5 w-40 outline-none focus:border-amber-500" />
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <select id="bulkDupMode" class="text-xs rounded-lg surface-panel border px-2 py-1.5 outline-none focus:border-amber-500" title="איך לטפל בשירים שכבר קיימים בספרייה">
+              <option value="skip">כפילויות: דלג על קיים</option>
+              <option value="update">כפילויות: עדכן מילים (שמור הערות/קאפו)</option>
+              <option value="duplicate">כפילויות: שמור כעותק נוסף</option>
+            </select>
+            <input id="bulkTagInput" type="text" placeholder="תגית לכל האצווה (אופציונלי)" class="text-xs rounded-lg surface-panel border px-2.5 py-1.5 w-36 outline-none focus:border-amber-500" />
             <label class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold cursor-pointer transition flex items-center gap-1.5 shadow-sm">
               <i data-lucide="upload-cloud" class="w-4 h-4"></i>
               בחר קבצים רבים
@@ -713,6 +735,63 @@
     </div>
   </div>
 
+  <!-- MODAL: CUSTOM CHORD DIAGRAM EDITOR -->
+  <div id="chordEditorModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 z-50">
+    <div class="surface-panel border rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-inherit flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="guitar" class="w-4 h-4 text-amber-500"></i>
+          <h3 class="text-sm font-extrabold">הגדרת אצבוע לאקורד</h3>
+          <span id="chordEditName" class="font-mono font-extrabold text-sm px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-600" dir="ltr"></span>
+        </div>
+        <button id="btnCloseChordEditor" class="p-1 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="text-[11px] opacity-75 text-center">גע בראש כל מיתר להחלפה בין מושתק לפתוח, או בשריגים לסימון אצבע</div>
+        <div class="flex items-center justify-between surface-muted border rounded-xl px-3 py-2 text-xs">
+          <span class="font-bold">שריג התחלה:</span>
+          <div class="flex items-center gap-2">
+            <button id="btnChordFretDown" class="w-7 h-7 rounded-lg surface-panel border font-bold hover:border-amber-500">−</button>
+            <span id="chordBaseFretLabel" class="font-mono font-bold w-6 text-center">1</span>
+            <button id="btnChordFretUp" class="w-7 h-7 rounded-lg surface-panel border font-bold hover:border-amber-500">+</button>
+          </div>
+        </div>
+        <div id="chordEditorBoard" class="select-none rounded-xl surface-muted border p-3" dir="ltr"></div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btnChordTestStrum" class="px-3 py-2 rounded-xl surface-muted border hover:border-amber-500 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-600"></i>
+            נגן לבדיקה
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button id="btnChordResetDefault" class="hidden px-2.5 py-2 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs font-bold">אפס</button>
+            <button id="btnChordSave" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">שמור אקורד</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IN-PAGE CONFIRMATION -->
+  <div id="confirmActionModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 z-50">
+    <div class="surface-panel border rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-inherit flex items-center justify-between">
+        <h3 id="confirmModalTitle" class="text-sm font-extrabold">אישור פעולה</h3>
+        <button id="btnConfirmClose" class="p-1 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-4">
+        <p id="confirmModalMsg" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+        <div class="flex items-center justify-end gap-2">
+          <button id="btnConfirmSecondary" class="px-3.5 py-2 rounded-xl surface-muted border text-xs font-bold hover:border-amber-500">ביטול</button>
+          <button id="btnConfirmPrimary" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold">אישור</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-all duration-200 z-50 flex items-center gap-2">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
@@ -885,6 +964,7 @@ The [C]radio re[G]minds me of my [D]home far away`
           return {
             songs: parsed.songs,
             sets: Array.isArray(parsed.sets) ? parsed.sets : DEFAULT_SETS,
+            customChords: (parsed.customChords && typeof parsed.customChords === 'object') ? parsed.customChords : {},
             activeSongId: parsed.activeSongId || parsed.songs[0].id,
             activeSetId: parsed.activeSetId || null,
             returnSetContext: null,
@@ -902,6 +982,8 @@ The [C]radio re[G]minds me of my [D]home far away`
             editingSongId: null,
       editorMode: 'visual',
             addToSetSongId: null,
+            selectMode: false,
+            selectedSongIds: new Set(),
             sidebarOpen: window.innerWidth >= 900
           };
         }
@@ -911,6 +993,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     return {
       songs: DEFAULT_SONGS,
       sets: DEFAULT_SETS,
+      customChords: {},
       activeSongId: DEFAULT_SONGS[0].id,
       activeSetId: DEFAULT_SETS[0].id,
       returnSetContext: null,
@@ -928,6 +1011,8 @@ The [C]radio re[G]minds me of my [D]home far away`
       editingSongId: null,
       editorMode: 'visual',
       addToSetSongId: null,
+      selectMode: false,
+      selectedSongIds: new Set(),
       sidebarOpen: window.innerWidth >= 900
     };
   }
@@ -939,6 +1024,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         songs: state.songs,
         sets: state.sets,
+        customChords: state.customChords || {},
         activeSongId: state.activeSongId,
         activeSetId: state.activeSetId,
         stageDark: state.stageDark,
@@ -1092,13 +1178,19 @@ The [C]radio re[G]minds me of my [D]home far away`
     return audioCtx;
   }
 
-  function playChordStrum(chordName) {
+  function resolveChordShape(chordName) {
+    const exact = (chordName || '').trim();
+    const clean = exact.split('/')[0].replace(/\(.*\)/, '').trim();
+    const custom = state.customChords || {};
+    if (Array.isArray(custom[exact])) return { shape: custom[exact], isCustom: true };
+    if (Array.isArray(custom[clean])) return { shape: custom[clean], isCustom: true };
+    const builtIn = CHORD_SHAPES[exact] || CHORD_SHAPES[clean] || CHORD_SHAPES[clean.replace(/add9|sus2|6$/i, '')] || CHORD_SHAPES[clean.replace(/\d+$/, '')];
+    return builtIn ? { shape: builtIn, isCustom: false } : { shape: null, isCustom: false };
+  }
+
+  function playFretsStrum(shape) {
     const ctx = getAudioCtx();
-    if (!ctx) return;
-    const base = chordName.split('/')[0].replace(/\(.*\)/, '');
-    const shape = CHORD_SHAPES[base] || CHORD_SHAPES[base.replace(/\d+$/, '')];
-    if (!shape) return;
-    // Standard tuning MIDI notes E2..E4
+    if (!ctx || !Array.isArray(shape)) return;
     const openMidi = [40, 45, 50, 55, 59, 64];
     const now = ctx.currentTime;
     let delay = 0;
@@ -1119,6 +1211,11 @@ The [C]radio re[G]minds me of my [D]home far away`
       osc.stop(now + delay + 1.2);
       delay += 0.032;
     });
+  }
+
+  function playChordStrum(chordName) {
+    const { shape } = resolveChordShape(chordName);
+    if (shape) playFretsStrum(shape);
   }
 
   // Metronome Engine
@@ -1227,12 +1324,11 @@ The [C]radio re[G]minds me of my [D]home far away`
 
   // ==================== GUITAR CHORD SVG DIAGRAM ====================
   function buildChordSvg(chordName) {
-    const clean = chordName.split('/')[0].replace(/\(.*\)/, '').trim();
-    const shape = CHORD_SHAPES[clean] || CHORD_SHAPES[clean.replace(/add9|sus2|6$/i, '')];
+    const { shape, isCustom } = resolveChordShape(chordName);
     if (!shape) {
-      return `<div class="shrink-0 w-20 p-2 rounded-xl surface-muted border text-center cursor-pointer" data-play-chord="${escapeHtml(chordName)}">
-        <div class="font-mono font-bold text-xs mb-1">${escapeHtml(chordName)}</div>
-        <div class="text-[10px] opacity-60 py-4">מותאם אישית</div>
+      return `<div class="shrink-0 w-22 p-2 rounded-xl surface-muted border border-dashed border-amber-500/60 hover:border-amber-500 transition text-center cursor-pointer flex flex-col justify-between" data-edit-chord="${escapeHtml(chordName)}" title="לחץ להגדרת אצבוע לאקורד">
+        <div class="font-mono font-bold text-xs text-amber-600 mb-1" dir="ltr">${escapeHtml(chordName)}</div>
+        <div class="text-[10px] font-bold text-amber-600/90 py-3">+ הגדר אצבוע</div>
       </div>`;
     }
 
@@ -1242,19 +1338,16 @@ The [C]radio re[G]minds me of my [D]home far away`
     const baseFret = maxF > 4 ? minF : 1;
 
     let svg = `<svg viewBox="0 0 76 74" class="w-16 h-16 mx-auto">`;
-    // Nut or base fret indicator
     if (baseFret === 1) {
       svg += `<line x1="12" y1="16" x2="62" y2="16" stroke="currentColor" stroke-width="3"/>`;
     } else {
       svg += `<text x="2" y="27" font-size="9" fill="currentColor" font-family="monospace">${baseFret}</text>`;
       svg += `<line x1="12" y1="16" x2="62" y2="16" stroke="currentColor" stroke-width="1"/>`;
     }
-    // 4 fret lines
     for (let f = 1; f <= 4; f++) {
       const y = 16 + f * 13;
       svg += `<line x1="12" y1="${y}" x2="62" y2="${y}" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>`;
     }
-    // 6 strings
     for (let s = 0; s < 6; s++) {
       const x = 12 + s * 10;
       svg += `<line x1="${x}" y1="16" x2="${x}" y2="68" stroke="currentColor" stroke-opacity="0.5" stroke-width="1"/>`;
@@ -1273,10 +1366,117 @@ The [C]radio re[G]minds me of my [D]home far away`
     }
     svg += `</svg>`;
 
-    return `<div class="shrink-0 w-20 p-1.5 rounded-xl surface-muted border hover:border-amber-500 transition text-center cursor-pointer" data-play-chord="${escapeHtml(chordName)}">
-      <div class="font-mono font-bold text-xs text-amber-600">${escapeHtml(chordName)}</div>
+    return `<div class="relative shrink-0 w-22 p-1.5 rounded-xl surface-muted border ${isCustom ? 'border-amber-500/70' : ''} hover:border-amber-500 transition text-center cursor-pointer" data-play-chord="${escapeHtml(chordName)}">
+      <button type="button" data-edit-chord="${escapeHtml(chordName)}" class="absolute top-1 left-1 w-5 h-5 rounded-md hover:bg-amber-500/20 flex items-center justify-center opacity-55 hover:opacity-100" title="ערוך אצבוע">
+        <i data-lucide="pencil" class="w-3 h-3"></i>
+      </button>
+      <div class="font-mono font-bold text-xs text-amber-600 pr-1" dir="ltr">${escapeHtml(chordName)}</div>
       ${svg}
     </div>`;
+  }
+
+  // ==================== CUSTOM CHORD DIAGRAM EDITOR ====================
+  let editingChordName = '';
+  let editingChordFrets = [-1, 0, 0, 0, 0, 0];
+  let editingChordBaseFret = 1;
+
+  function renderChordEditorBoard() {
+    $('chordBaseFretLabel').textContent = editingChordBaseFret;
+    const strings = ['E', 'A', 'D', 'G', 'B', 'e'];
+    const board = $('chordEditorBoard');
+    let h = `<div class="grid grid-cols-6 gap-1 mb-2 text-center">`;
+    for (let s = 0; s < 6; s++) {
+      const f = editingChordFrets[s];
+      const badge = f === -1
+        ? `<span class="text-rose-500 font-extrabold text-sm">×</span>`
+        : (f === 0 ? `<span class="text-emerald-600 font-extrabold text-sm">○</span>` : `<span class="font-mono text-[11px] font-bold opacity-60">${f}</span>`);
+      h += `<button type="button" data-ce-head="${s}" class="h-7 rounded-lg surface-panel border hover:border-amber-500 flex items-center justify-center" title="שנה בין מושתק לפתוח">${badge}</button>`;
+    }
+    h += `</div>`;
+
+    h += `<div class="relative border-t-4 ${editingChordBaseFret === 1 ? 'border-slate-700' : 'border-slate-400'} rounded-b-lg overflow-hidden">`;
+    for (let row = 0; row < 5; row++) {
+      const fretNum = editingChordBaseFret + row;
+      h += `<div class="grid grid-cols-6 border-b border-slate-400/40 relative">`;
+      for (let s = 0; s < 6; s++) {
+        const active = editingChordFrets[s] === fretNum;
+        h += `<button type="button" data-ce-cell="${s}:${fretNum}" class="h-10 relative flex items-center justify-center hover:bg-amber-500/15 transition">
+          <span class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1.5px] bg-slate-400/55 pointer-events-none"></span>
+          ${active ? '<span class="relative z-10 w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-mono text-[11px] font-extrabold flex items-center justify-center shadow">' + fretNum + '</span>' : ''}
+        </button>`;
+      }
+      h += `</div>`;
+    }
+    h += `</div>`;
+
+    h += `<div class="grid grid-cols-6 gap-1 mt-1.5 text-center font-mono text-[11px] opacity-65">`;
+    strings.forEach(st => { h += `<div>${st}</div>`; });
+    h += `</div>`;
+    board.innerHTML = h;
+
+    board.querySelectorAll('[data-ce-head]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = Number(btn.dataset.ceHead);
+        editingChordFrets[s] = editingChordFrets[s] === -1 ? 0 : -1;
+        renderChordEditorBoard();
+      });
+    });
+    board.querySelectorAll('[data-ce-cell]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [s, fretNum] = btn.dataset.ceCell.split(':').map(Number);
+        editingChordFrets[s] = editingChordFrets[s] === fretNum ? 0 : fretNum;
+        renderChordEditorBoard();
+      });
+    });
+  }
+
+  function openChordEditor(chordName) {
+    editingChordName = (chordName || '').trim();
+    if (!editingChordName) return;
+    const { shape, isCustom } = resolveChordShape(editingChordName);
+    editingChordFrets = shape ? [...shape] : [-1, 0, 0, 0, 0, 0];
+    const fretted = editingChordFrets.filter(f => f > 0);
+    const maxF = fretted.length ? Math.max(...fretted) : 1;
+    const minF = fretted.length ? Math.min(...fretted) : 1;
+    editingChordBaseFret = maxF > 4 ? minF : 1;
+
+    $('chordEditName').textContent = editingChordName;
+    $('btnChordResetDefault').classList.toggle('hidden', !isCustom);
+    renderChordEditorBoard();
+    $('chordEditorModal').classList.remove('hidden');
+    $('chordEditorModal').classList.add('flex');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function closeChordEditor() {
+    $('chordEditorModal').classList.add('hidden');
+    $('chordEditorModal').classList.remove('flex');
+  }
+
+  let confirmPrimaryCb = null;
+  let confirmSecondaryCb = null;
+
+  function openConfirmDialog({ title, message, primaryText, secondaryText, danger = false, onPrimary, onSecondary }) {
+    $('confirmModalTitle').textContent = title || 'אישור פעולה';
+    $('confirmModalMsg').textContent = message || '';
+    const pBtn = $('btnConfirmPrimary');
+    const sBtn = $('btnConfirmSecondary');
+    pBtn.textContent = primaryText || 'אישור';
+    sBtn.textContent = secondaryText || 'ביטול';
+    pBtn.className = danger
+      ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold'
+      : 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold';
+    confirmPrimaryCb = onPrimary || null;
+    confirmSecondaryCb = onSecondary || null;
+    $('confirmActionModal').classList.remove('hidden');
+    $('confirmActionModal').classList.add('flex');
+  }
+
+  function closeConfirmDialog() {
+    $('confirmActionModal').classList.add('hidden');
+    $('confirmActionModal').classList.remove('flex');
+    confirmPrimaryCb = null;
+    confirmSecondaryCb = null;
   }
 
   // ==================== FREEHAND DRAWING OVERLAY ====================
@@ -1794,11 +1994,71 @@ The [C]radio re[G]minds me of my [D]home far away`
     return { scanned: false, twoColsFound: anyTwoCols, songs };
   }
 
+  function normalizeSongKey(str) {
+    return (str || '').toLowerCase().replace(/[\s\-–—_.,:;'"׳״()\[\]]+/g, '').trim();
+  }
+
+  function findDuplicateSong(title, artist) {
+    const tKey = normalizeSongKey(title);
+    if (!tKey) return null;
+    const aKey = normalizeSongKey(artist);
+    return state.songs.find(s => {
+      if (normalizeSongKey(s.title) !== tKey) return false;
+      const sa = normalizeSongKey(s.artist);
+      return !aKey || !sa || sa === aKey;
+    }) || null;
+  }
+
+  function upsertImportedSong(entry, dupMode, extraTag) {
+    const title = (entry.title || 'ללא כותרת').trim();
+    const artist = (entry.artist || '').trim();
+    const existing = findDuplicateSong(title, artist);
+    const dir = HEBREW_RE.test(title + ' ' + (entry.body || '')) ? 'rtl' : 'ltr';
+
+    if (existing) {
+      if (dupMode === 'skip') {
+        return { action: 'skipped', id: existing.id };
+      }
+      if (dupMode === 'update') {
+        existing.body = entry.body;
+        existing.dir = dir;
+        if (artist && !existing.artist) existing.artist = artist;
+        if (entry.key) existing.key = entry.key;
+        if (extraTag) {
+          existing.tags = Array.isArray(existing.tags) ? existing.tags : [];
+          if (!existing.tags.includes(extraTag)) existing.tags.push(extraTag);
+        }
+        return { action: 'updated', id: existing.id };
+      }
+    }
+
+    const tags = ['שירה בציבור'];
+    if (extraTag && !tags.includes(extraTag)) tags.push(extraTag);
+    const newSong = {
+      id: 'song_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
+      title,
+      artist,
+      key: entry.key || '',
+      transpose: 0,
+      capo: 0,
+      bpm: entry.bpm || 90,
+      scrollSpeed: 28,
+      dir,
+      tags,
+      notes: '',
+      drawings: [],
+      body: entry.body
+    };
+    state.songs.unshift(newSong);
+    return { action: 'added', id: newSong.id };
+  }
+
   async function handleBulkFilesImport(files) {
     if (!files || !files.length) return;
     const list = Array.from(files);
     const colMode = $('modalPdfColMode').value;
     const extraTag = $('bulkTagInput').value.trim();
+    const dupMode = $('bulkDupMode') ? $('bulkDupMode').value : 'skip';
 
     $('bulkProgressBox').classList.remove('hidden');
     $('bulkSummaryLog').innerHTML = '';
@@ -1807,6 +2067,8 @@ The [C]radio re[G]minds me of my [D]home far away`
     $('bulkProgressLabel').textContent = 'מייבא קבצים לספרייה...';
 
     let added = 0;
+    let updated = 0;
+    let skippedDup = 0;
     let skippedScanned = 0;
     let failed = 0;
     let lastAddedId = null;
@@ -1846,27 +2108,16 @@ The [C]radio re[G]minds me of my [D]home far away`
         }
 
         for (const entry of importedEntries) {
-          const tags = ['שירה בציבור'];
-          if (extraTag && !tags.includes(extraTag)) tags.push(extraTag);
-          const dir = HEBREW_RE.test((entry.title || '') + ' ' + (entry.body || '')) ? 'rtl' : 'ltr';
-          const newSong = {
-            id: 'song_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
-            title: entry.title || baseName || 'ללא כותרת',
-            artist: entry.artist || '',
-            key: entry.key || '',
-            transpose: 0,
-            capo: 0,
-            bpm: entry.bpm || 90,
-            scrollSpeed: 28,
-            dir,
-            tags,
-            notes: '',
-            drawings: [],
-            body: entry.body
-          };
-          state.songs.unshift(newSong);
-          lastAddedId = newSong.id;
-          added++;
+          const result = upsertImportedSong({ ...entry, title: entry.title || baseName || 'ללא כותרת' }, dupMode, extraTag);
+          if (result.action === 'added') {
+            added++;
+            lastAddedId = result.id;
+          } else if (result.action === 'updated') {
+            updated++;
+            lastAddedId = result.id;
+          } else {
+            skippedDup++;
+          }
         }
       } catch (err) {
         failed++;
@@ -1885,11 +2136,15 @@ The [C]radio re[G]minds me of my [D]home far away`
     persistState();
     renderAll();
 
-    const summary = `הסתיים: יובאו ${added} שירים` +
-      (skippedScanned ? `, דולגו ${skippedScanned} PDF סרוקים` : '') +
-      (failed ? `, ${failed} שגיאות` : '');
+    const parts = [];
+    if (added) parts.push(`נוספו ${added}`);
+    if (updated) parts.push(`עודכנו ${updated}`);
+    if (skippedDup) parts.push(`דולגו ${skippedDup} כפולים`);
+    if (skippedScanned) parts.push(`דולגו ${skippedScanned} סרוקים`);
+    if (failed) parts.push(`${failed} שגיאות`);
+    const summary = 'הסתיים: ' + (parts.length ? parts.join(', ') : 'לא בוצעו שינויים');
     $('bulkProgressLabel').textContent = summary;
-    showToast(summary, added === 0 && (skippedScanned > 0 || failed > 0));
+    showToast(summary, added === 0 && updated === 0 && (skippedScanned > 0 || failed > 0));
   }
 
   async function extractPdfForModal(file) {
@@ -1906,26 +2161,14 @@ The [C]radio re[G]minds me of my [D]home far away`
         return;
       }
 
+      let extraAdded = 0, extraUpdated = 0, extraSkipped = 0;
       if (res.songs.length > 1) {
-        // Multi-song PDF: add songs 2..N directly to library and load song #1 in the editor
+        const dupMode = $('bulkDupMode') ? $('bulkDupMode').value : 'skip';
         for (let i = 1; i < res.songs.length; i++) {
-          const entry = res.songs[i];
-          const dir = HEBREW_RE.test((entry.title || '') + ' ' + (entry.body || '')) ? 'rtl' : 'ltr';
-          state.songs.unshift({
-            id: 'song_' + Date.now() + '_' + i,
-            title: entry.title,
-            artist: entry.artist,
-            key: entry.key,
-            transpose: 0,
-            capo: 0,
-            bpm: entry.bpm || 90,
-            scrollSpeed: 28,
-            dir,
-            tags: ['שירה בציבור'],
-            notes: '',
-            drawings: [],
-            body: entry.body
-          });
+          const r = upsertImportedSong(res.songs[i], dupMode, '');
+          if (r.action === 'added') extraAdded++;
+          else if (r.action === 'updated') extraUpdated++;
+          else extraSkipped++;
         }
         persistState();
         renderSidebar();
@@ -1939,7 +2182,12 @@ The [C]radio re[G]minds me of my [D]home far away`
       renderModalLivePreview();
 
       if (res.songs.length > 1) {
-        status.textContent = `זוהו ${res.songs.length} שירים נפרדים בקובץ! ${res.songs.length - 1} כבר נוספו לספרייה והשיר הראשון פתוח כאן לבדיקה ושמירה.`;
+        const extraSummary = [
+          extraAdded ? `נוספו ${extraAdded}` : '',
+          extraUpdated ? `עודכנו ${extraUpdated}` : '',
+          extraSkipped ? `דולגו ${extraSkipped} כפולים` : ''
+        ].filter(Boolean).join(', ');
+        status.textContent = `זוהו ${res.songs.length} שירים בקובץ (${extraSummary}) והשיר הראשון פתוח כאן לבדיקה ושמירה.`;
       } else {
         status.textContent = res.twoColsFound
           ? 'ה-PDF יובא בהצלחה והופרד משני טורים לרצף אחד נקי.'
@@ -2004,6 +2252,17 @@ The [C]radio re[G]minds me of my [D]home far away`
       );
     });
 
+    // Update multi-select bar state
+    const validIds = new Set(state.songs.map(s => s.id));
+    state.selectedSongIds.forEach(id => { if (!validIds.has(id)) state.selectedSongIds.delete(id); });
+    $('bulkSelectBar').classList.toggle('hidden', !state.selectMode);
+    $('btnToggleSelectMode').classList.toggle('border-amber-500', state.selectMode);
+    $('btnToggleSelectMode').classList.toggle('bg-amber-500/15', state.selectMode);
+    $('selectedSongsCount').textContent = state.selectedSongIds.size;
+    $('btnDeleteSelectedSongs').disabled = state.selectedSongIds.size === 0;
+    const allFilteredSelected = filtered.length > 0 && filtered.every(s => state.selectedSongIds.has(s.id));
+    $('btnSelectAllVisible').textContent = allFilteredSelected ? 'נקה בחירה' : 'בחר הכל';
+
     const listEl = $('songsListContainer');
     listEl.innerHTML = '';
     if (filtered.length === 0) {
@@ -2011,19 +2270,36 @@ The [C]radio re[G]minds me of my [D]home far away`
     } else {
       filtered.forEach(song => {
         const isActive = song.id === state.activeSongId;
+        const isChecked = state.selectedSongIds.has(song.id);
         const row = document.createElement('div');
         row.className = `p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
-          isActive ? 'bg-amber-500/15 border-amber-500 font-bold' : 'surface-muted border-transparent hover:border-slate-400/40'
+          state.selectMode && isChecked
+            ? 'bg-rose-500/15 border-rose-500'
+            : (isActive ? 'bg-amber-500/15 border-amber-500 font-bold' : 'surface-muted border-transparent hover:border-slate-400/40')
         }`;
-        row.innerHTML = `
-          <div class="min-w-0 flex-1" data-select-song="${song.id}">
-            <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(song.title)}</div>
-            <div class="text-[11px] opacity-70 truncate">${escapeHtml(song.artist || '')}${song.key ? ' · ' + escapeHtml(transposeChord(song.key, song.transpose || 0, state.useFlats)) : ''}</div>
-          </div>
-          <button data-add-to-set="${song.id}" class="p-1.5 rounded-lg hover:bg-amber-500/20 opacity-70 hover:opacity-100 shrink-0" title="הוסף לסט">
-            <i data-lucide="list-plus" class="w-4 h-4"></i>
-          </button>
-        `;
+        if (state.selectMode) {
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0 flex-1" data-toggle-check="${song.id}">
+              <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${isChecked ? 'bg-rose-600 border-rose-600 text-white' : 'surface-panel border-slate-400'}">
+                ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(song.title)}</div>
+                <div class="text-[11px] opacity-70 truncate">${escapeHtml(song.artist || '')}${song.key ? ' · ' + escapeHtml(transposeChord(song.key, song.transpose || 0, state.useFlats)) : ''}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          row.innerHTML = `
+            <div class="min-w-0 flex-1" data-select-song="${song.id}">
+              <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(song.title)}</div>
+              <div class="text-[11px] opacity-70 truncate">${escapeHtml(song.artist || '')}${song.key ? ' · ' + escapeHtml(transposeChord(song.key, song.transpose || 0, state.useFlats)) : ''}</div>
+            </div>
+            <button data-add-to-set="${song.id}" class="p-1.5 rounded-lg hover:bg-amber-500/20 opacity-70 hover:opacity-100 shrink-0" title="הוסף לסט">
+              <i data-lucide="list-plus" class="w-4 h-4"></i>
+            </button>
+          `;
+        }
         listEl.appendChild(row);
       });
     }
@@ -2070,6 +2346,14 @@ The [C]radio re[G]minds me of my [D]home far away`
   }
 
   function attachSidebarDelegates() {
+    $('songsListContainer').querySelectorAll('[data-toggle-check]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.toggleCheck;
+        if (state.selectedSongIds.has(id)) state.selectedSongIds.delete(id);
+        else state.selectedSongIds.add(id);
+        renderSidebar();
+      });
+    });
     $('songsListContainer').querySelectorAll('[data-select-song]').forEach(el => {
       el.addEventListener('click', () => {
         selectSong(el.dataset.selectSong, false);
@@ -2366,6 +2650,13 @@ The [C]radio re[G]minds me of my [D]home far away`
       grid.innerHTML = '<div class="text-xs opacity-60 py-2">לא זוהו אקורדים בשיר זה</div>';
     } else {
       grid.innerHTML = [...uniqueChords].map(buildChordSvg).join('');
+      if (window.lucide) lucide.createIcons();
+      grid.querySelectorAll('[data-edit-chord]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openChordEditor(btn.dataset.editChord);
+        });
+      });
       grid.querySelectorAll('[data-play-chord]').forEach(card => {
         card.addEventListener('click', () => playChordStrum(card.dataset.playChord));
       });
@@ -2970,28 +3261,70 @@ The [C]radio re[G]minds me of my [D]home far away`
       body
     };
 
+    const finishSave = () => {
+      persistState();
+      closeImportEditModal();
+      renderAll();
+    };
+
     if (state.editingSongId) {
       const existing = state.songs.find(s => s.id === state.editingSongId);
       if (existing) Object.assign(existing, data);
       showToast('השיר עודכן');
+      finishSave();
     } else {
-      const newSong = {
-        id: 'song_' + Date.now(),
-        transpose: 0,
-        capo: 0,
-        scrollSpeed: 28,
-        notes: '',
-        drawings: [],
-        ...data
-      };
-      state.songs.unshift(newSong);
-      state.activeSongId = newSong.id;
-      showToast(`השיר "${title}" נוסף לספרייה`);
+      const dup = findDuplicateSong(data.title, data.artist);
+      if (dup) {
+        openConfirmDialog({
+          title: 'נמצא שיר כפול בספרייה',
+          message: `השיר "${title}" כבר קיים בספרייה. האם לעדכן את המילים והאקורדים שלו (תוך שמירה על ההערות והקאפו), או לשמור כעותק נפרד?`,
+          primaryText: 'עדכן שיר קיים',
+          secondaryText: 'שמור כעותק נוסף',
+          onPrimary: () => {
+            dup.body = data.body;
+            dup.dir = data.dir;
+            if (data.artist) dup.artist = data.artist;
+            if (data.key) dup.key = data.key;
+            if (data.bpm) dup.bpm = data.bpm;
+            if (data.tags && data.tags.length) {
+              dup.tags = Array.from(new Set([...(dup.tags || []), ...data.tags]));
+            }
+            state.activeSongId = dup.id;
+            showToast(`השיר "${title}" עודכן (נשמרו הערות וקאפו)`);
+            finishSave();
+          },
+          onSecondary: () => {
+            const newSong = {
+              id: 'song_' + Date.now(),
+              transpose: 0,
+              capo: 0,
+              scrollSpeed: 28,
+              notes: '',
+              drawings: [],
+              ...data
+            };
+            state.songs.unshift(newSong);
+            state.activeSongId = newSong.id;
+            showToast(`השיר "${title}" נוסף כעותק נוסף`);
+            finishSave();
+          }
+        });
+      } else {
+        const newSong = {
+          id: 'song_' + Date.now(),
+          transpose: 0,
+          capo: 0,
+          scrollSpeed: 28,
+          notes: '',
+          drawings: [],
+          ...data
+        };
+        state.songs.unshift(newSong);
+        state.activeSongId = newSong.id;
+        showToast(`השיר "${title}" נוסף לספרייה`);
+        finishSave();
+      }
     }
-
-    persistState();
-    closeImportEditModal();
-    renderAll();
   });
 
   $('btnDeleteCurrentSong').addEventListener('click', () => {
@@ -3041,7 +3374,7 @@ The [C]radio re[G]minds me of my [D]home far away`
   });
 
   $('btnExportBackup').addEventListener('click', () => {
-    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets }, null, 2);
+    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets, customChords: state.customChords || {} }, null, 2);
     downloadText(payload, 'shiralive_backup.json', 'application/json');
     showToast('קובץ הגיבוי הורד בהצלחה');
   });
@@ -3054,6 +3387,9 @@ The [C]radio re[G]minds me of my [D]home far away`
       if (Array.isArray(parsed.songs) && parsed.songs.length) {
         state.songs = parsed.songs;
         state.sets = Array.isArray(parsed.sets) ? parsed.sets : [];
+        if (parsed.customChords && typeof parsed.customChords === 'object') {
+          state.customChords = { ...(state.customChords || {}), ...parsed.customChords };
+        }
         state.activeSongId = state.songs[0].id;
         persistState();
         renderAll();
@@ -3065,6 +3401,109 @@ The [C]radio re[G]minds me of my [D]home far away`
       showToast('לא ניתן היה לקרוא את קובץ הגיבוי', true);
     }
     e.target.value = '';
+  });
+
+  // Multi-select & bulk delete songs
+  $('btnToggleSelectMode').addEventListener('click', () => {
+    state.selectMode = !state.selectMode;
+    if (!state.selectMode) state.selectedSongIds.clear();
+    renderSidebar();
+  });
+
+  $('btnCancelSelectMode').addEventListener('click', () => {
+    state.selectMode = false;
+    state.selectedSongIds.clear();
+    renderSidebar();
+  });
+
+  $('btnSelectAllVisible').addEventListener('click', () => {
+    const q = $('sidebarSearch').value.trim().toLowerCase();
+    const langF = $('filterLang').value;
+    const tagF = $('filterTag').value;
+    const visible = state.songs.filter(s => {
+      if (langF !== 'all' && s.dir !== langF) return false;
+      if (tagF !== 'all' && !(s.tags || []).includes(tagF)) return false;
+      if (!q) return true;
+      return (
+        (s.title || '').toLowerCase().includes(q) ||
+        (s.artist || '').toLowerCase().includes(q) ||
+        (s.tags || []).some(t => t.toLowerCase().includes(q)) ||
+        (s.body || '').toLowerCase().includes(q)
+      );
+    });
+    const allSelected = visible.length > 0 && visible.every(s => state.selectedSongIds.has(s.id));
+    if (allSelected) {
+      visible.forEach(s => state.selectedSongIds.delete(s.id));
+    } else {
+      visible.forEach(s => state.selectedSongIds.add(s.id));
+    }
+    renderSidebar();
+  });
+
+  $('btnConfirmClose').addEventListener('click', closeConfirmDialog);
+  $('btnConfirmSecondary').addEventListener('click', () => {
+    const cb = confirmSecondaryCb;
+    closeConfirmDialog();
+    if (cb) cb();
+  });
+  $('btnConfirmPrimary').addEventListener('click', () => {
+    const cb = confirmPrimaryCb;
+    closeConfirmDialog();
+    if (cb) cb();
+  });
+
+  $('btnDeleteSelectedSongs').addEventListener('click', () => {
+    const count = state.selectedSongIds.size;
+    if (!count) return;
+    openConfirmDialog({
+      title: 'מחיקת שירים נבחרים',
+      message: `למחוק ${count} שירים שנבחרו מהספרייה? פעולה זו תסיר אותם גם מהסטים שלך.`,
+      primaryText: `מחק ${count} שירים`,
+      secondaryText: 'ביטול',
+      danger: true,
+      onPrimary: () => {
+        const toDelete = new Set(state.selectedSongIds);
+        state.songs = state.songs.filter(s => !toDelete.has(s.id));
+        state.sets.forEach(st => { st.songIds = st.songIds.filter(id => !toDelete.has(id)); });
+        if (toDelete.has(state.activeSongId)) {
+          state.activeSongId = state.songs[0]?.id || null;
+        }
+        state.selectedSongIds.clear();
+        state.selectMode = false;
+        persistState();
+        renderAll();
+        showToast(`נמחקו ${count} שירים מהספרייה`);
+      }
+    });
+  });
+
+  // Custom Chord Editor listeners
+  $('btnCloseChordEditor').addEventListener('click', closeChordEditor);
+  $('btnChordFretDown').addEventListener('click', () => {
+    editingChordBaseFret = Math.max(1, editingChordBaseFret - 1);
+    renderChordEditorBoard();
+  });
+  $('btnChordFretUp').addEventListener('click', () => {
+    editingChordBaseFret = Math.min(12, editingChordBaseFret + 1);
+    renderChordEditorBoard();
+  });
+  $('btnChordTestStrum').addEventListener('click', () => playFretsStrum(editingChordFrets));
+  $('btnChordSave').addEventListener('click', () => {
+    if (!editingChordName) return;
+    state.customChords = state.customChords || {};
+    state.customChords[editingChordName] = [...editingChordFrets];
+    persistState();
+    closeChordEditor();
+    renderStage();
+    showToast(`נשמר אצבוע מותאם אישית לאקורד ${editingChordName}`);
+  });
+  $('btnChordResetDefault').addEventListener('click', () => {
+    if (!editingChordName || !state.customChords) return;
+    delete state.customChords[editingChordName];
+    persistState();
+    closeChordEditor();
+    renderStage();
+    showToast(`אופס אצבוע האקורד ${editingChordName}`);
   });
 
   $('btnExportCurrentPro').addEventListener('click', () => {
@@ -3189,13 +3628,6 @@ The [C]radio re[G]minds me of my [D]home far away`
   updateNetworkBadge();
   renderAll();
   if (window.lucide) lucide.createIcons();
-  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then(() => {
-        setTimeout(updateNetworkBadge, 800);
-      }).catch(() => {});
-    });
-  }
 })();
 </script>
 </body>
