@@ -865,7 +865,7 @@
               <input id="wakeLockToggle" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
             </label>
           </div>
-          <div class="text-[11px] opacity-60 font-mono">גרסה פעילה: v11</div>
+          <div class="text-[11px] opacity-60 font-mono">גרסה פעילה: v12</div>
           <div id="offlineReadyBadge" class="text-[11px] px-2.5 py-1.5 rounded-lg surface-muted border">
             מצב רשת: בודק זמינות...
           </div>
@@ -1778,7 +1778,8 @@ The [C]radio re[G]minds me of my [D]home far away`
     return p;
   }
 
-  function convertRawTextToSongData(rawText) {
+  function convertRawTextToSongData(rawText, options = {}) {
+    const bodyOnly = Boolean(options.bodyOnly);
     const rawLines = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
     const lines = [];
     let title = '', artist = '', key = '', bpm = '';
@@ -1803,7 +1804,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       const keyM = t.match(/^(?:סולם|טון|key)\s*[:\-]\s*([A-G][#b]?m?)/i);
       if (keyM && !key) { key = keyM[1].trim(); continue; }
 
-      if (!title && i <= 3 && t && !isChordLine(t) && !SECTION_HEADER_RE.test(t) && t.length < 65 && !t.includes('[') && !/^(מילים|לחן)\s*:/.test(t)) {
+      if (!bodyOnly && !title && i <= 3 && t && !isChordLine(t) && !SECTION_HEADER_RE.test(t) && t.length < 65 && !t.includes('[') && !/^(מילים|לחן)\s*:/.test(t)) {
         const nextT = (rawLines[i + 1] || '').trim();
         if (nextT && (/^(ביצוע|מילים|לחן|סולם|אמן)/i.test(nextT) || !nextT || isChordLine(nextT))) {
           const split = t.split(/\s+[-–—]\s+/);
@@ -1817,7 +1818,7 @@ The [C]radio re[G]minds me of my [D]home far away`
         }
       }
 
-      if (i <= 4 && t && ((title && t === title) || (artist && t === artist))) continue;
+      if (!bodyOnly && i <= 4 && t && ((title && t === title) || (artist && t === artist))) continue;
       lines.push(line);
     }
 
@@ -3023,7 +3024,7 @@ The [C]radio re[G]minds me of my [D]home far away`
   function getEditorBodyAsChordPro() {
     const raw = $('editBody').value;
     if (state.editorMode === 'chordpro') return raw.trim();
-    return convertRawTextToSongData(raw).body;
+    return convertRawTextToSongData(raw, { bodyOnly: true }).body;
   }
 
   function setEditorMode(mode, convertCurrent = true) {
@@ -3034,7 +3035,7 @@ The [C]radio re[G]minds me of my [D]home far away`
         if (mode === 'visual' && prev === 'chordpro') {
           $('editBody').value = chordProToVisual(curVal);
         } else if (mode === 'chordpro' && prev === 'visual') {
-          $('editBody').value = convertRawTextToSongData(curVal).body;
+          $('editBody').value = convertRawTextToSongData(curVal, { bodyOnly: true }).body;
         }
       }
     }
