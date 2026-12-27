@@ -568,9 +568,14 @@
               <option value="2rtl">PDF: שני טורים עברית (ימין לשמאל)</option>
               <option value="1">PDF: טור אחד</option>
             </select>
-            <button id="btnConvertPasted" class="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition">
-              המר טקסט מודבק ל-ChordPro
+            <div class="flex gap-1.5">
+            <button id="btnPasteFromClipboardModal" type="button" class="px-2.5 py-1.5 rounded-lg surface-panel border hover:border-amber-500 text-xs font-bold transition shrink-0" title="הדבק ישירות מהלוח והמר">
+              הדבק מהלוח
             </button>
+            <button id="btnConvertPasted" class="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition">
+              המר טקסט מודבק
+            </button>
+          </div>
           </div>
         </div>
 
@@ -807,6 +812,39 @@
           </label>
           <div id="cloudSyncStatus" class="text-[11px] opacity-80"></div>
         </div>
+        <!-- Editable Quick Search Sites (Hebrew & English) -->
+        <div class="border-t border-inherit pt-4 space-y-2.5">
+          <div class="font-bold flex items-center gap-1.5">
+            <i data-lucide="search" class="w-4 h-4 text-sky-500"></i>
+            אתרי חיפוש מהיר כששיר לא נמצא במאגר
+          </div>
+          <p class="text-[11px] opacity-70">השתמש ב-<code>{q}</code> במקום שם השיר בכתובת החיפוש. הערכים המובנים מוכנים לעבודה ואפשר להחליף אותם בכל עת.</p>
+          <div class="space-y-1.5 text-[11px]">
+            <div class="font-bold opacity-80">עברית:</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="qsHe1Name" type="text" placeholder="שם אתר 1" class="rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+              <input id="qsHe1Url" type="url" dir="ltr" placeholder="https://...{q}" class="col-span-2 font-mono rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="qsHe2Name" type="text" placeholder="שם אתר 2" class="rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+              <input id="qsHe2Url" type="url" dir="ltr" placeholder="https://...{q}" class="col-span-2 font-mono rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+            </div>
+            <div class="font-bold opacity-80 pt-1">אנגלית:</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="qsEn1Name" type="text" placeholder="שם אתר 1" class="rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+              <input id="qsEn1Url" type="url" dir="ltr" placeholder="https://...{q}" class="col-span-2 font-mono rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="qsEn2Name" type="text" placeholder="שם אתר 2" class="rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+              <input id="qsEn2Url" type="url" dir="ltr" placeholder="https://...{q}" class="col-span-2 font-mono rounded-lg surface-muted border px-2 py-1.5 outline-none focus:border-amber-500" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-0.5">
+            <button id="btnResetQuickSites" type="button" class="text-[11px] opacity-70 hover:opacity-100 underline">איפוס לברירת מחדל</button>
+            <button id="btnSaveQuickSites" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">שמור אתרים</button>
+          </div>
+        </div>
+
         <div class="space-y-1.5">
           <label class="font-bold block">פעולת פדאל בלוטות' (PageUp / PageDown / חיצים):</label>
           <select id="pedalModeSelect" class="w-full rounded-xl surface-muted border px-3 py-2 outline-none">
@@ -1085,6 +1123,24 @@ The [C]radio re[G]minds me of my [D]home far away`
   ];
 
   // ==================== APP STATE ====================
+  const DEFAULT_QUICK_SEARCH_SITES = {
+    he: [
+      { name: 'שירונט', url: 'https://www.google.com/search?q=site:shironet.mako.co.il+{q}+אקורדים' },
+      { name: 'Tab4U', url: 'https://www.google.com/search?q=site:tab4u.com+{q}' }
+    ],
+    en: [
+      { name: 'Ultimate Guitar', url: 'https://www.google.com/search?q=site:tabs.ultimate-guitar.com+{q}+chords' },
+      { name: 'גוגל אקורדים', url: 'https://www.google.com/search?q={q}+chords' }
+    ]
+  };
+
+  function cloneDefaultQuickSites() {
+    return {
+      he: DEFAULT_QUICK_SEARCH_SITES.he.map(s => ({ ...s })),
+      en: DEFAULT_QUICK_SEARCH_SITES.en.map(s => ({ ...s }))
+    };
+  }
+
   const STORAGE_KEY = 'shiralive_state_v1';
 
   function loadInitialState() {
@@ -1110,6 +1166,7 @@ The [C]radio re[G]minds me of my [D]home far away`
             cloudSyncKey: parsed.cloudSyncKey || '',
             autoCloudPush: Boolean(parsed.autoCloudPush),
             lastCloudSync: parsed.lastCloudSync || '',
+            quickSearchSites: (parsed.quickSearchSites && Array.isArray(parsed.quickSearchSites.he) && Array.isArray(parsed.quickSearchSites.en)) ? parsed.quickSearchSites : cloneDefaultQuickSites(),
             broadcasting: false,
             showChordsPanel: false,
             showNotesPanel: false,
@@ -1145,6 +1202,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       cloudSyncKey: '',
       autoCloudPush: false,
       lastCloudSync: '',
+      quickSearchSites: cloneDefaultQuickSites(),
       broadcasting: false,
       showChordsPanel: false,
       showNotesPanel: false,
@@ -1180,7 +1238,8 @@ The [C]radio re[G]minds me of my [D]home far away`
         crowdRoom: state.crowdRoom || 'SHIRA',
         cloudSyncKey: state.cloudSyncKey || '',
         autoCloudPush: Boolean(state.autoCloudPush),
-        lastCloudSync: state.lastCloudSync || ''
+        lastCloudSync: state.lastCloudSync || '',
+        quickSearchSites: state.quickSearchSites || cloneDefaultQuickSites()
       }));
     } catch (e) {}
     scheduleAutoCloudPush();
@@ -1920,7 +1979,8 @@ The [C]radio re[G]minds me of my [D]home far away`
         const gap = prev.x - cur.endX;
         const alreadySpaced = /\s$/.test(out) || /^\s/.test(txt);
         const isDiacritic = /^[\u0591-\u05C7]+$/.test(txt);
-        if (!alreadySpaced && !isDiacritic && gap > 1.5) {
+        const prevHadSpace = /\s$/.test(prev.str || '');
+        if (!alreadySpaced && !isDiacritic && (gap > 1.5 || prevHadSpace)) {
           out += ' ';
         }
       }
@@ -2073,6 +2133,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       const tabRows = [];
       const bodyItems = [];
       let pageHasNewTitle = false;
+      let seenBodyOrChord = false;
 
       for (const r of fullRows) {
         const rowTxt = joinPdfRowText(r.items);
@@ -2080,17 +2141,21 @@ The [C]radio re[G]minds me of my [D]home far away`
 
         // Separate guitar TAB lines BEFORE column gutter detection so full-width TABs don't break 2-column layout
         if (isTabLine(rowTxt)) {
+          seenBodyOrChord = true;
           tabRows.push(rowTxt);
           continue;
         }
 
-        const isTop = (r.y >= maxY - 78 && !isChordLine(rowTxt) &&
-          (r.h >= 12.5 || /^(מילים|לחן|ביצוע|אמן|סולם)\s*:/.test(rowTxt) || rowTxt.includes(' - ')));
+        const chordRow = isChordLine(rowTxt);
+        const isMetaPrefix = /^(מילים|לחן|ביצוע|אמן|סולם|מבצע)\s*:/.test(rowTxt);
+        const isTop = (!seenBodyOrChord && r.y >= maxY - 78 && !chordRow &&
+          (r.h >= 13.5 || isMetaPrefix || (rowTxt.includes(' - ') && r.h >= 11.5)));
         if (isTop) {
           if (r.h >= 13.5 || rowTxt.includes(' - ')) pageHasNewTitle = true;
           headerRows.push(rowTxt);
           continue;
         }
+        seenBodyOrChord = true;
         for (const it of r.items) bodyItems.push({ ...it, transform: [1,0,0,it.h,it.x,r.y], height: it.h, width: it.w });
       }
 
@@ -2416,7 +2481,34 @@ The [C]radio re[G]minds me of my [D]home far away`
     const listEl = $('songsListContainer');
     listEl.innerHTML = '';
     if (filtered.length === 0) {
-      listEl.innerHTML = '<div class="text-center py-8 text-xs opacity-60">לא נמצאו שירים תואמים</div>';
+      const rawQ = $('sidebarSearch').value.trim();
+      const sites = state.quickSearchSites || cloneDefaultQuickSites();
+      const isHebQ = rawQ ? HEBREW_RE.test(rawQ) : ($('filterLang').value !== 'ltr');
+      const primaryList = isHebQ ? sites.he : sites.en;
+      const secondaryList = isHebQ ? sites.en : sites.he;
+      const activeSites = [...primaryList, ...secondaryList].filter(s => s && s.name && s.url);
+
+      const linksHtml = rawQ
+        ? activeSites.map(s => {
+            const href = s.url.includes('{q}')
+              ? s.url.replace(/\{q\}/g, encodeURIComponent(rawQ))
+              : (s.url + encodeURIComponent(rawQ));
+            return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl surface-panel border hover:border-amber-500 text-xs font-bold transition">
+              <span>חפש ב-${escapeHtml(s.name)}</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-70"></i>
+            </a>`;
+          }).join('')
+        : '';
+
+      listEl.innerHTML = `<div class="text-center py-5 px-2 space-y-3">
+        <div class="text-xs opacity-70 font-bold">${rawQ ? `השיר "${escapeHtml(rawQ)}" לא נמצא במאגר` : 'לא נמצאו שירים תואמים'}</div>
+        ${linksHtml ? `<div class="space-y-1.5 text-right">${linksHtml}</div>` : ''}
+        <button type="button" data-quick-clipboard-import="${escapeHtml(rawQ)}" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+          ייבא שיר מהלוח ישירות לבמה
+        </button>
+        <div class="text-[11px] opacity-60 leading-snug">מצאת את השיר באתר? העתק את המילים והאקורדים, חזור לכאן ולחץ על הכפתור.</div>
+      </div>`;
     } else {
       filtered.forEach(song => {
         const isActive = song.id === state.activeSongId;
@@ -2496,6 +2588,11 @@ The [C]radio re[G]minds me of my [D]home far away`
   }
 
   function attachSidebarDelegates() {
+    $('songsListContainer').querySelectorAll('[data-quick-clipboard-import]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        importSongFromClipboard(btn.dataset.quickClipboardImport || '');
+      });
+    });
     $('songsListContainer').querySelectorAll('[data-toggle-check]').forEach(el => {
       el.addEventListener('click', () => {
         const id = el.dataset.toggleCheck;
@@ -3247,6 +3344,70 @@ The [C]radio re[G]minds me of my [D]home far away`
     el.className = isError ? 'text-[11px] font-bold text-rose-600' : 'text-[11px] font-bold text-emerald-700';
   }
 
+  function renderQuickSitesInputs() {
+    const sites = state.quickSearchSites || cloneDefaultQuickSites();
+    const he = sites.he || [];
+    const en = sites.en || [];
+    if ($('qsHe1Name')) $('qsHe1Name').value = he[0]?.name || '';
+    if ($('qsHe1Url')) $('qsHe1Url').value = he[0]?.url || '';
+    if ($('qsHe2Name')) $('qsHe2Name').value = he[1]?.name || '';
+    if ($('qsHe2Url')) $('qsHe2Url').value = he[1]?.url || '';
+    if ($('qsEn1Name')) $('qsEn1Name').value = en[0]?.name || '';
+    if ($('qsEn1Url')) $('qsEn1Url').value = en[0]?.url || '';
+    if ($('qsEn2Name')) $('qsEn2Name').value = en[1]?.name || '';
+    if ($('qsEn2Url')) $('qsEn2Url').value = en[1]?.url || '';
+  }
+
+  async function importSongFromClipboard(fallbackTitle = '') {
+    let text = '';
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        text = await navigator.clipboard.readText();
+      }
+    } catch (err) {
+      // Safari/iPad may block silent clipboard read without paste gesture -> open modal ready for manual paste
+      openImportEditModal(null);
+      if (fallbackTitle) $('editTitle').value = fallbackTitle;
+      $('modalImportStatus').textContent = 'הדבק כאן את הטקסט שהעתקת מהאתר ולחץ על המר טקסט מודבק.';
+      $('modalImportStatus').classList.remove('hidden');
+      setTimeout(() => $('editBody')?.focus(), 120);
+      return;
+    }
+
+    if (!text || text.trim().length < 15) {
+      showToast('הלוח ריק — העתק קודם את המילים והאקורדים מהאתר', true);
+      return;
+    }
+
+    const parsed = convertRawTextToSongData(text);
+    const title = (parsed.title || fallbackTitle || 'שיר מהלוח').trim();
+    const entry = {
+      title,
+      artist: parsed.artist || '',
+      key: parsed.key || '',
+      bpm: Number(parsed.bpm) || 90,
+      body: parsed.body || text.trim()
+    };
+
+    const existing = findDuplicateSong(entry.title, entry.artist);
+    if (existing) {
+      existing.body = entry.body;
+      existing.dir = HEBREW_RE.test(entry.title + ' ' + entry.body) ? 'rtl' : 'ltr';
+      if (entry.key && !existing.key) existing.key = entry.key;
+      state.activeSongId = existing.id;
+      showToast(`השיר "${entry.title}" כבר היה במאגר — עודכן ונפתח על הבמה`);
+    } else {
+      const result = upsertImportedSong(entry, 'duplicate', 'מהרשת');
+      state.activeSongId = result.id;
+      showToast(`"${entry.title}" יובא מהלוח, נשמר ונפתח על הבמה`);
+    }
+
+    $('sidebarSearch').value = '';
+    persistState();
+    renderAll();
+    if (window.innerWidth < 900) toggleSidebar(false);
+  }
+
   function renderSettingsSyncInputs() {
     if ($('syncDbUrlInput')) $('syncDbUrlInput').value = state.crowdDbUrl || '';
     if ($('cloudSyncKeyInput')) $('cloudSyncKeyInput').value = state.cloudSyncKey || '';
@@ -3974,8 +4135,49 @@ The [C]radio re[G]minds me of my [D]home far away`
   // Settings, Cloud Sync, Backup & ChordPro Export
   $('btnBackupModal').addEventListener('click', () => {
     renderSettingsSyncInputs();
+    renderQuickSitesInputs();
     $('settingsModal').classList.remove('hidden');
     $('settingsModal').classList.add('flex');
+  });
+
+  $('btnSaveQuickSites').addEventListener('click', () => {
+    const cleanPair = (nId, uId) => {
+      const name = $(nId).value.trim();
+      const url = $(uId).value.trim();
+      return (name && url) ? { name, url } : null;
+    };
+    const he = [cleanPair('qsHe1Name', 'qsHe1Url'), cleanPair('qsHe2Name', 'qsHe2Url')].filter(Boolean);
+    const en = [cleanPair('qsEn1Name', 'qsEn1Url'), cleanPair('qsEn2Name', 'qsEn2Url')].filter(Boolean);
+    state.quickSearchSites = { he, en };
+    persistState();
+    renderSidebar();
+    showToast('אתרי החיפוש המהיר נשמרו');
+  });
+
+  $('btnResetQuickSites').addEventListener('click', () => {
+    state.quickSearchSites = cloneDefaultQuickSites();
+    renderQuickSitesInputs();
+    persistState();
+    renderSidebar();
+    showToast('אתרי החיפוש אופסו לברירת המחדל');
+  });
+
+  $('btnPasteFromClipboardModal').addEventListener('click', async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) return showToast('הלוח ריק', true);
+      const parsed = convertRawTextToSongData(text);
+      if (parsed.title && !$('editTitle').value.trim()) $('editTitle').value = parsed.title;
+      if (parsed.artist && !$('editArtist').value.trim()) $('editArtist').value = parsed.artist;
+      if (parsed.key && !$('editKey').value.trim()) $('editKey').value = parsed.key;
+      $('editBody').value = state.editorMode === 'visual' ? chordProToVisual(parsed.body) : parsed.body;
+      renderModalLivePreview();
+      $('modalImportStatus').textContent = 'הטקסט הודבק מהלוח והומר בהצלחה.';
+      $('modalImportStatus').classList.remove('hidden');
+    } catch (e) {
+      showToast('הדבק ידנית בתיבת הטקסט ולחץ המר', true);
+      $('editBody')?.focus();
+    }
   });
 
   $('syncDbUrlInput').addEventListener('change', (e) => {
@@ -4028,7 +4230,7 @@ The [C]radio re[G]minds me of my [D]home far away`
   });
 
   $('btnExportBackup').addEventListener('click', () => {
-    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets, customChords: state.customChords || {}, crowdDbUrl: state.crowdDbUrl || '', crowdRoom: state.crowdRoom || 'SHIRA', cloudSyncKey: state.cloudSyncKey || '' }, null, 2);
+    const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), songs: state.songs, sets: state.sets, customChords: state.customChords || {}, crowdDbUrl: state.crowdDbUrl || '', crowdRoom: state.crowdRoom || 'SHIRA', cloudSyncKey: state.cloudSyncKey || '', quickSearchSites: state.quickSearchSites || cloneDefaultQuickSites() }, null, 2);
     downloadText(payload, 'shiralive_backup.json', 'application/json');
     showToast('קובץ הגיבוי הורד בהצלחה');
   });
@@ -4047,6 +4249,9 @@ The [C]radio re[G]minds me of my [D]home far away`
         if (parsed.crowdDbUrl) state.crowdDbUrl = parsed.crowdDbUrl;
         if (parsed.crowdRoom) state.crowdRoom = parsed.crowdRoom;
         if (parsed.cloudSyncKey) state.cloudSyncKey = parsed.cloudSyncKey;
+        if (parsed.quickSearchSites && Array.isArray(parsed.quickSearchSites.he) && Array.isArray(parsed.quickSearchSites.en)) {
+          state.quickSearchSites = parsed.quickSearchSites;
+        }
         state.activeSongId = state.songs[0].id;
         persistState();
         renderAll();
