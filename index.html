@@ -865,7 +865,7 @@
               <input id="wakeLockToggle" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
             </label>
           </div>
-          <div class="text-[11px] opacity-60 font-mono">גרסה פעילה: v12</div>
+          <div class="text-[11px] opacity-60 font-mono">גרסה פעילה: v13</div>
           <div id="offlineReadyBadge" class="text-[11px] px-2.5 py-1.5 rounded-lg surface-muted border">
             מצב רשת: בודק זמינות...
           </div>
@@ -989,6 +989,16 @@
   };
   const CHORD_TOKEN_RE = /^([A-G][#b]?)(?:(m|maj|min|dim|aug|sus|add|M|[#b]\d+|\+|-|°|ø|\d)*)(?:\/([A-G][#b]?))?(?:\([^\)]{1,12}\))?$/;
   const HEBREW_RE = /[\u0590-\u05FF]/;
+
+  function isMostlyHebrew(text) {
+    const clean = String(text || '')
+      .replace(/\[[^\]]+\]/g, ' ')
+      .replace(/\{[^}]+\}/g, ' ');
+    const hebCount = (clean.match(/[\u0590-\u05FF]/g) || []).length;
+    if (hebCount === 0) return false;
+    const latCount = (clean.match(/[A-Za-z]/g) || []).length;
+    return hebCount >= 8 && hebCount > latCount * 0.3;
+  }
   const SECTION_HEADER_RE = /^(?:\[|\()?\s*(פזמון|פזמון\s*\d*|בית\s*\d*|מעבר|ברידג'?|פתיחה|סיום|סולו|אינטרו|אאוטרו|קדם\s*פזמון|verse\s*\d*|chorus\s*\d*|pre[- ]?chorus\s*\d*|bridge\s*\d*|intro|outro|solo|interlude|refrain|coda|tag)\s*(?:\]|\))?\s*:?\s*$/i;
   const CHORUS_NAME_RE = /^(פזמון|chorus|refrain)/i;
 
@@ -998,7 +1008,7 @@
     /^טאב4יו|tab4u/i, /^פרסומת/i, /^תפריט/i, /^חיפוש שיר/i, /^כל השירים/i,
     /^אקורדים לגיטרה/i, /^©/, /^ultimate.?guitar/i, /^tuning:/i,
     /(?:www\.|https?:\/\/|\.co\.il|\.org\.il|\.net\.il)/i, /05\d[-\s]?\d{7}/,
-    /qeqen/i, /^\s*G\s*\$/i
+    /qeqen/i, /^\s*G\s*\$/i, /^פריטת\s+קומזיץ/, /^אקורדים\s+להוסיף/
   ];
 
   // Guitar chord voicings: [E2, A2, D3, G3, B3, E4] (-1 = mute, 0 = open, >0 = fret)
@@ -2128,7 +2138,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       totalChars += items.reduce((a, b) => a + b.str.trim().length, 0);
       if (!items.length) continue;
 
-      const isRtl = HEBREW_RE.test(items.map(i => i.str).join(' '));
+      const isRtl = isMostlyHebrew(items.map(i => i.str).join(' '));
       const fullRows = buildPdfRows(items);
       const maxY = Math.max(...fullRows.map(r => r.y));
       const headerRows = [];
@@ -2163,7 +2173,7 @@ The [C]radio re[G]minds me of my [D]home far away`
 
       const pageLines = [];
       if (headerRows.length) pageLines.push(...headerRows, '');
-      if (tabRows.length) pageLines.push('{c: טאב פתיחה}', '{sot}', ...tabRows, '{eot}', '');
+      if (tabRows.length) pageLines.push(isRtl ? '{c: טאב}' : '{c: TAB}', '{sot}', ...tabRows, '{eot}', '');
 
       let gx = null;
       if (colMode === '2rtl') gx = detectGutter(bodyItems, pw) || (pw / 2);
@@ -2230,7 +2240,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     const title = (entry.title || 'ללא כותרת').trim();
     const artist = (entry.artist || '').trim();
     const existing = findDuplicateSong(title, artist);
-    const dir = HEBREW_RE.test(title + ' ' + (entry.body || '')) ? 'rtl' : 'ltr';
+    const dir = isMostlyHebrew(title + ' ' + (entry.body || '')) ? 'rtl' : 'ltr';
 
     if (existing) {
       if (dupMode === 'skip') {
@@ -3060,7 +3070,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     const dirSel = $('editDir').value;
     const dir = (dirSel === 'rtl' || dirSel === 'ltr')
       ? dirSel
-      : (HEBREW_RE.test(cpBody) ? 'rtl' : 'ltr');
+      : (isMostlyHebrew(cpBody) ? 'rtl' : 'ltr');
     $('modalPreviewDir').textContent = dir.toUpperCase();
     box.setAttribute('dir', dir);
     box.innerHTML = '';
@@ -3394,7 +3404,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     const existing = findDuplicateSong(entry.title, entry.artist);
     if (existing) {
       existing.body = entry.body;
-      existing.dir = HEBREW_RE.test(entry.title + ' ' + entry.body) ? 'rtl' : 'ltr';
+      existing.dir = isMostlyHebrew(entry.title + ' ' + entry.body) ? 'rtl' : 'ltr';
       if (entry.key && !existing.key) existing.key = entry.key;
       state.activeSongId = existing.id;
       showToast(`השיר "${entry.title}" כבר היה במאגר — עודכן ונפתח על הבמה`);
