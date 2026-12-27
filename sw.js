@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shiralive-pwa-v10';
+const CACHE_NAME = 'shiralive-pwa-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -40,6 +40,23 @@ self.addEventListener('fetch', (event) => {
   ) {
     return;
   }
+
+  // Network-first for HTML pages so updates on GitHub appear immediately when online,
+  // while still working offline on stage from cache.
+  const isHtml = event.request.mode === 'navigate' || accept.includes('text/html') || url.endsWith('/index.html');
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request).then((res) => {
