@@ -987,7 +987,7 @@
     'C':0,'B#':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'Fb':4,
     'F':5,'E#':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11,'Cb':11
   };
-  const CHORD_TOKEN_RE = /^([A-G][#b]?)(?:(m|maj|min|dim|aug|sus|add|M|[#b]\d+|\+|-|°|ø|\d)*)(?:\/([A-G][#b]?))?(?:\([^\)]{1,12}\))?$/;
+  const CHORD_TOKEN_RE = /^([A-G][#b]?)(?:(m|maj|Maj|MAJ|min|Min|dim|Dim|aug|Aug|sus|Sus|add|Add|M|[#b]\d+|\+|-|°|ø|\d)*)(?:\/([A-G][#b]?))?(?:\([^\)]{1,12}\))?$/;
   const HEBREW_RE = /[\u0590-\u05FF]/;
 
   function isMostlyHebrew(text) {
@@ -1926,7 +1926,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       const y = it.transform[5], x = it.transform[4];
       const h = Math.abs(it.height || it.transform[3] || 11);
       const w = (typeof it.width === 'number' && it.width > 0) ? it.width : (it.str.length * 5);
-      let row = rows.find(r => Math.abs(r.y - y) < Math.max(4, h * 0.45));
+      let row = rows.find(r => Math.abs(r.y - y) < Math.max(5.8, Math.max(r.h, h) * 0.55));
       if (!row) { row = { y, h, items: [] }; rows.push(row); }
       row.items.push({ str: it.str, x, endX: x + w, w, h });
     }
@@ -1942,9 +1942,9 @@ The [C]radio re[G]minds me of my [D]home far away`
       const prev = merged[merged.length - 1];
       const gap = prev ? (it.x - prev.endX) : 999;
       const bothNonHeb = prev && !HEBREW_RE.test(prev.str) && !HEBREW_RE.test(it.str);
-      if (prev && bothNonHeb && gap < 5.5) {
+      if (prev && bothNonHeb && gap < 4.5) {
         const candidate = (prev.str.trim() + it.str.trim());
-        if (isChordToken(candidate) || /^[A-G][#b]?(?:m|maj|Maj|min|dim|aug|sus|add|M|\d)*$/.test(candidate)) {
+        if (isChordToken(candidate) || /^[A-G][#b]?(?:m|maj|Maj|MAJ|min|Min|dim|Dim|aug|Aug|sus|Sus|add|Add|M|\d)*$/.test(candidate)) {
           prev.str = candidate;
           prev.endX = Math.max(prev.endX, it.endX);
           prev.w = prev.endX - prev.x;
@@ -2061,7 +2061,10 @@ The [C]radio re[G]minds me of my [D]home far away`
       while ((m = re.exec(normStr)) !== null) {
         const tok = m[0].replace(/^[|]+|[|,.;:]+$/g, '').trim();
         if (isChordToken(tok)) {
-          chords.push({ chord: tok, x: it.x + (m.index + m[0].length * 0.5) * cw });
+          const tokStart = it.x + m.index * cw;
+          const tokEnd = tokStart + m[0].length * cw;
+          const anchorX = isRtl ? (tokEnd - Math.min(4.0, (tokEnd - tokStart) * 0.25)) : (tokStart + (tokEnd - tokStart) * 0.25);
+          chords.push({ chord: tok, x: anchorX });
         }
       }
     }
@@ -2069,16 +2072,51 @@ The [C]radio re[G]minds me of my [D]home far away`
     if (!chords.length) return lyric;
     if (!lyric) return chords.map(c => `[${c.chord}]`).join(' ');
 
+    // Build exact per-character X positions from lyric items for drift-free alignment
+    const orderedItems = isRtl
+      ? [...lyricRow.items].sort((a, b) => b.endX - a.endX)
+      : [...lyricRow.items].sort((a, b) => a.x - b.x);
+    const charXs = [];
+    for (let i = 0; i < orderedItems.length; i++) {
+      const it = orderedItems[i];
+      const s = it.str || '';
+      const step = s.length > 0 ? it.w / s.length : 0;
+      if (i > 0) {
+        const prev = orderedItems[i - 1];
+        const gap = isRtl ? (prev.x - it.endX) : (it.x - prev.endX);
+        if (gap > 1.5 && !/\s$/.test(prev.str || '') && !/^\s/.test(s)) {
+          charXs.push(isRtl ? (prev.x + it.endX) / 2 : (prev.endX + it.x) / 2);
+        }
+      }
+      for (let k = 0; k < s.length; k++) {
+        charXs.push(isRtl ? (it.endX - (k + 0.5) * step) : (it.x + (k + 0.5) * step));
+      }
+    }
+
     const minX = Math.min(...lyricRow.items.map(i => i.x));
     const maxX = Math.max(...lyricRow.items.map(i => i.endX));
     const span = Math.max(1, maxX - minX);
-    const mapped = chords.map(c => {
-      let ratio = isRtl ? (maxX - c.x) / span : (c.x - minX) / span;
-      ratio = Math.max(0, Math.min(1, ratio));
-      let idx = Math.round(ratio * lyric.length);
+    const orderedChords = isRtl ? [...chords].sort((a, b) => b.x - a.x) : [...chords].sort((a, b) => a.x - b.x);
+    const mapped = orderedChords.map((c, orderIdx) => {
+      let idx;
+      if (isRtl && c.x > maxX + 10) idx = 0;
+      else if (isRtl && c.x < minX - 10) idx = lyric.length;
+      else if (!isRtl && c.x < minX - 10) idx = 0;
+      else if (!isRtl && c.x > maxX + 10) idx = lyric.length;
+      else if (charXs.length === lyric.length) {
+        idx = 0;
+        let bestD = Infinity;
+        for (let k = 0; k < charXs.length; k++) {
+          const d = Math.abs(charXs[k] - c.x);
+          if (d < bestD) { bestD = d; idx = k; }
+        }
+      } else {
+        const ratio = Math.max(0, Math.min(1, isRtl ? (maxX - c.x) / span : (c.x - minX) / span));
+        idx = Math.round(ratio * lyric.length);
+      }
       if (idx < lyric.length) idx = snapToWordStart(lyric, idx);
-      return { pos: idx, chord: c.chord };
-    }).sort((a, b) => a.pos - b.pos);
+      return { pos: idx, chord: c.chord, orderIdx };
+    }).sort((a, b) => (a.pos - b.pos) || (a.orderIdx - b.orderIdx));
 
     let out = '', cur = 0;
     for (const item of mapped) {
@@ -2858,7 +2896,7 @@ The [C]radio re[G]minds me of my [D]home far away`
 
       const hasHeb = HEBREW_RE.test(t);
       const isChordOnly = /^(\[[^\]]+\][\s|]*)+$/.test(t);
-      const lineDir = hasHeb ? 'rtl' : (isChordOnly ? 'ltr' : 'ltr');
+      const lineDir = hasHeb ? 'rtl' : (isChordOnly ? dir : 'ltr');
 
       const lineEl = document.createElement('div');
       lineEl.className = 'song-line';
@@ -2883,6 +2921,8 @@ The [C]radio re[G]minds me of my [D]home far away`
         if (hasAnyChord) {
           const chEl = document.createElement('span');
           chEl.className = 'chord-tag';
+          chEl.setAttribute('dir', 'ltr');
+          chEl.style.unicodeBidi = 'isolate';
           chEl.textContent = p.chord || ' ';
           if (p.chord) {
             chEl.title = 'לחץ לשמיעת האקורד';
