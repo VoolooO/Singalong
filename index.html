@@ -2141,7 +2141,8 @@ The [C]radio re[G]minds me of my [D]home far away`
           out.push(pairPdfRows(rows[i], nextRow, isRtl));
           i++;
         } else {
-          const toks = normalizeSplitChords(txt).replace(/[|]+/g, ' ').split(/\s+/).filter(isChordToken);
+          let toks = normalizeSplitChords(txt).replace(/[|]+/g, ' ').split(/\s+/).filter(isChordToken);
+          if (isRtl) toks = [...toks].reverse();
           out.push(toks.map(c => `[${c.replace(/[|,.;:]+$/g, '')}]`).join(' '));
         }
         continue;
@@ -2903,7 +2904,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       lineEl.setAttribute('dir', lineDir);
       if (isChordOnly) {
         lineEl.style.gap = '0.8rem';
-        lineEl.style.justifyContent = dir === 'rtl' ? 'flex-end' : 'flex-start';
+        lineEl.style.justifyContent = 'flex-start';
       }
 
       const pairs = parseChordProLine(t, displayOffset, state.useFlats);
