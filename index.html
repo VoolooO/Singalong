@@ -2741,8 +2741,10 @@ The [C]radio re[G]minds me of my [D]home far away`
     $('songsListContainer').querySelectorAll('[data-select-song]').forEach(el => {
       el.addEventListener('click', (e) => {
         if (e.target && e.target.closest('[data-add-to-set]')) return;
-        selectSong(el.dataset.selectSong, false);
-        if (window.innerWidth < 900) toggleSidebar(false);
+        const id = el.getAttribute('data-select-song');
+        if (!id) return;
+        selectSong(id, false);
+        if (window.innerWidth < 1024) toggleSidebar(false);
       });
     });
     $('songsListContainer').querySelectorAll('[data-add-to-set]').forEach(btn => {
@@ -2756,7 +2758,7 @@ The [C]radio re[G]minds me of my [D]home far away`
         state.activeSetId = btn.dataset.playSet;
         state.returnSetContext = null;
         selectSong(btn.dataset.songId, true);
-        if (window.innerWidth < 900) toggleSidebar(false);
+        if (window.innerWidth < 1024) toggleSidebar(false);
       });
     });
     $('setsListContainer').querySelectorAll('[data-activate-set]').forEach(btn => {
@@ -2801,20 +2803,27 @@ The [C]radio re[G]minds me of my [D]home far away`
   }
 
   function selectSong(songId, fromSet = false) {
-    stopAutoScroll();
-    if (!fromSet && state.activeSetId) {
-      const setObj = getActiveSet();
-      if (setObj && !setObj.songIds.includes(songId) && !state.returnSetContext) {
-        state.returnSetContext = { setId: state.activeSetId, songId: state.activeSongId };
+    try {
+      stopAutoScroll();
+      if (!fromSet && state.activeSetId) {
+        const setObj = getActiveSet();
+        if (setObj && !setObj.songIds.includes(songId) && !state.returnSetContext) {
+          state.returnSetContext = { setId: state.activeSetId, songId: state.activeSongId };
+        }
       }
-    }
-    if (fromSet) state.returnSetContext = null;
+      if (fromSet) state.returnSetContext = null;
 
-    state.activeSongId = songId;
-    $('stageScroller').scrollTop = 0;
-    persistState();
-    renderAll();
-    if (metroRunning) startMetronome();
+      state.activeSongId = songId;
+      const scroller = $('stageScroller');
+      if (scroller) scroller.scrollTop = 0;
+      renderStage();
+      renderSidebar();
+      applyThemeAndPanels();
+      persistState();
+      if (metroRunning) startMetronome();
+    } catch (err) {
+      showToast('שגיאה בפתיחת שיר: ' + (err && err.message ? err.message : err), true);
+    }
   }
 
   function renderStage() {
