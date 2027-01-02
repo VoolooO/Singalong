@@ -167,6 +167,18 @@
     body.stage-light .chorus-box { background-color: #fffbeb; }
     body.stage-dark .chorus-box { background-color: rgba(245, 158, 11, 0.1); }
 
+    /* iPad Safari / PWA reliable tap handling */
+    #songsListContainer button,
+    #songsListContainer [role="button"],
+    #setsListContainer button,
+    #guestCatalogList button,
+    #guestQueueList button,
+    #crowdRequestsList button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(245, 158, 11, 0.22);
+      cursor: pointer;
+    }
+
     /* Drawing Canvas Overlay */
     #drawCanvas {
       position: absolute;
@@ -2637,8 +2649,11 @@ The [C]radio re[G]minds me of my [D]home far away`
             : (isActive ? 'bg-amber-500/15 border-amber-500 font-bold' : 'surface-muted border-transparent hover:border-slate-400/40')
         }`;
         if (state.selectMode) {
+          row.setAttribute('data-toggle-check', song.id);
+          row.setAttribute('role', 'button');
+          row.style.touchAction = 'manipulation';
           row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0 flex-1" data-toggle-check="${song.id}">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 select-none">
               <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${isChecked ? 'bg-rose-600 border-rose-600 text-white' : 'surface-panel border-slate-400'}">
                 ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
               </span>
@@ -2649,12 +2664,17 @@ The [C]radio re[G]minds me of my [D]home far away`
             </div>
           `;
         } else {
+          row.setAttribute('data-select-song', song.id);
+          row.setAttribute('role', 'button');
+          row.setAttribute('tabindex', '0');
+          row.style.touchAction = 'manipulation';
+          row.style.webkitTapHighlightColor = 'rgba(245, 158, 11, 0.22)';
           row.innerHTML = `
-            <div class="min-w-0 flex-1" data-select-song="${song.id}">
+            <div class="min-w-0 flex-1 select-none">
               <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(song.title)}</div>
               <div class="text-[11px] opacity-70 truncate">${escapeHtml(song.artist || '')}${song.key ? ' · ' + escapeHtml(transposeChord(song.key, song.transpose || 0, state.useFlats)) : ''}</div>
             </div>
-            <button data-add-to-set="${song.id}" class="p-1.5 rounded-lg hover:bg-amber-500/20 opacity-70 hover:opacity-100 shrink-0" title="הוסף לסט">
+            <button type="button" data-add-to-set="${song.id}" class="p-2 rounded-lg hover:bg-amber-500/20 opacity-75 hover:opacity-100 shrink-0" title="הוסף לסט">
               <i data-lucide="list-plus" class="w-4 h-4"></i>
             </button>
           `;
@@ -2719,7 +2739,8 @@ The [C]radio re[G]minds me of my [D]home far away`
       });
     });
     $('songsListContainer').querySelectorAll('[data-select-song]').forEach(el => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('[data-add-to-set]')) return;
         selectSong(el.dataset.selectSong, false);
         if (window.innerWidth < 900) toggleSidebar(false);
       });
