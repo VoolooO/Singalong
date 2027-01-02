@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shiralive-pwa-v15';
+const CACHE_NAME = 'shiralive-pwa-v16';
 const CORE_ASSETS = [
   './',
   './index.html',

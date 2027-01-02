@@ -250,6 +250,11 @@
         <span class="hidden lg:inline">שידור לקהל</span>
         <span id="liveBroadcastDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
       </button>
+      <button id="btnCrowdRequests" class="hidden relative px-2.5 py-2 rounded-xl surface-muted border hover:border-amber-500 transition flex items-center gap-1.5 text-xs font-bold" title="בקשות שירים מהקהל">
+        <i data-lucide="list-music" class="w-4 h-4 text-amber-500"></i>
+        <span class="hidden lg:inline">בקשות</span>
+        <span id="requestsCountBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
+      </button>
       <button id="btnBackupModal" class="p-2 rounded-xl surface-muted border hover:opacity-90 transition" title="גיבוי, פדאל והגדרות">
         <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
       </button>
@@ -698,6 +703,20 @@
           </button>
         </div>
 
+        <div class="rounded-xl surface-muted border p-2.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <label for="crowdRequestsOpenToggle" class="font-bold cursor-pointer">אפשר לקהל לשלוח בקשות שירים ולהצביע</label>
+            <input id="crowdRequestsOpenToggle" type="checkbox" checked class="w-4 h-4 accent-amber-500 cursor-pointer" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold opacity-85">רשימת שירים לקהל:</span>
+            <select id="crowdCatalogScope" class="text-xs rounded-lg surface-panel border px-2 py-1 outline-none focus:border-amber-500">
+              <option value="all">כל הספרייה</option>
+              <option value="set">הסטליסט הפעיל</option>
+            </select>
+          </div>
+        </div>
+
         <div id="broadcastStatusBanner" class="hidden rounded-xl px-3 py-2 text-xs font-bold border"></div>
 
         <!-- QR & Share Card (shown while broadcasting) -->
@@ -722,6 +741,29 @@
           <span class="text-[11px] opacity-70">רוצה רק להציג מילים נקיות על המסך הזה?</span>
           <button id="btnOpenLocalCrowd" class="px-3 py-1.5 rounded-xl surface-muted border hover:border-amber-500 text-xs font-bold shrink-0">תצוגה מקומית</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HOST CROWD REQUESTS QUEUE -->
+  <div id="crowdRequestsModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-3 z-50">
+    <div class="surface-panel border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-inherit flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="list-music" class="w-4 h-4 text-amber-500"></i>
+          בקשות שירים מהקהל
+          <span id="requestsModalCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600">0</span>
+        </h3>
+        <button id="btnCloseRequestsModal" class="p-1 rounded-lg hover:bg-slate-500/15">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="crowdRequestsList" class="p-3 space-y-2 overflow-y-auto flex-1 text-sm">
+        <div class="text-center opacity-60 py-10 text-xs">עדיין אין בקשות מהקהל. ברגע שאורחים יבקשו שירים, הם יופיעו כאן ממוינים לפי הצבעות.</div>
+      </div>
+      <div class="px-4 py-2.5 border-t border-inherit flex items-center justify-between gap-2">
+        <button id="btnRefreshRequests" class="px-3 py-1.5 rounded-xl surface-muted border hover:border-amber-500 text-xs font-bold">רענן</button>
+        <button id="btnClearAllRequests" class="px-3 py-1.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 text-rose-500 text-xs font-bold">נקה הכל</button>
       </div>
     </div>
   </div>
@@ -751,6 +793,30 @@
     <main id="guestLyricsBody" class="flex-1 overflow-y-auto px-5 sm:px-8 py-6 max-w-3xl mx-auto w-full leading-relaxed space-y-3" style="font-size: 24px;">
       <div class="text-center opacity-60 py-16 text-base">ברגע שהמנחה יבחר שיר, המילים יופיעו כאן אוטומטית.</div>
     </main>
+    <section id="guestCatalogPanel" class="hidden flex-1 flex-col overflow-hidden max-w-3xl mx-auto w-full">
+      <div class="px-4 pt-3 pb-2 shrink-0 space-y-2">
+        <div class="relative">
+          <input id="guestCatalogSearch" type="search" dir="rtl" placeholder="חפש שם שיר או אמן..." class="w-full text-sm rounded-xl bg-slate-800 border border-slate-700 text-white px-3.5 py-2.5 outline-none focus:border-amber-500" />
+        </div>
+        <div id="guestCatalogMeta" class="text-[11px] opacity-70 flex items-center justify-between px-0.5"></div>
+      </div>
+      <div id="guestCatalogList" class="flex-1 overflow-y-auto px-4 pb-6 space-y-1.5 text-sm"></div>
+    </section>
+    <section id="guestQueuePanel" class="hidden flex-1 overflow-y-auto px-4 py-4 max-w-3xl mx-auto w-full space-y-2 text-sm">
+      <div id="guestQueueList" class="space-y-2"></div>
+    </section>
+    <nav id="guestTabBar" class="shrink-0 border-t border-slate-800 bg-slate-900/95 px-2 py-1.5 grid grid-cols-3 gap-1.5 text-xs font-bold">
+      <button id="guestTabLyrics" data-gtab="lyrics" class="py-2 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center gap-1.5 transition">
+        <span>מילים</span>
+      </button>
+      <button id="guestTabCatalog" data-gtab="catalog" class="py-2 rounded-xl bg-slate-800 text-slate-200 flex items-center justify-center gap-1.5 transition">
+        <span>שירים</span>
+      </button>
+      <button id="guestTabQueue" data-gtab="queue" class="py-2 rounded-xl bg-slate-800 text-slate-200 flex items-center justify-center gap-1.5 transition relative">
+        <span>בקשות</span>
+        <span id="guestQueueBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
+      </button>
+    </nav>
   </div>
 
   <!-- MODAL: CROWD LYRICS PROJECTION -->
@@ -3350,7 +3416,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     };
 
     try {
-      const res = await fetch(`${db}/rooms/${encodeURIComponent(room)}.json`, {
+      const res = await fetch(`${db}/rooms/${encodeURIComponent(room)}/live.json`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -3364,6 +3430,182 @@ The [C]radio re[G]minds me of my [D]home far away`
     }
   }
 
+  let hostRequestsPollTimer = null;
+  let hostRequestsMap = {};
+
+  function getSafeSongKey(songId) {
+    return String(songId || '').replace(/[.#$\[\]\/]/g, '_').slice(0, 80) || ('s_' + Date.now());
+  }
+
+  function getCrowdMetaPayload() {
+    const requestsOpen = $('crowdRequestsOpenToggle') ? Boolean($('crowdRequestsOpenToggle').checked) : true;
+    const scope = $('crowdCatalogScope') ? $('crowdCatalogScope').value : 'all';
+    const activeSet = state.activeSetId ? state.sets.find(s => s.id === state.activeSetId) : null;
+    return {
+      requestsOpen,
+      catalogScope: (scope === 'set' && activeSet) ? 'set' : 'all',
+      activeSetName: (scope === 'set' && activeSet) ? activeSet.name : '',
+      updatedAt: Date.now()
+    };
+  }
+
+  async function publishCrowdCatalogAndMeta() {
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const room = (state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db || !state.broadcasting) return false;
+    const meta = getCrowdMetaPayload();
+    let list = state.songs;
+    if (meta.catalogScope === 'set' && state.activeSetId) {
+      const setObj = state.sets.find(s => s.id === state.activeSetId);
+      if (setObj && Array.isArray(setObj.songIds)) {
+        const idSet = new Set(setObj.songIds);
+        list = state.songs.filter(s => idSet.has(s.id));
+      }
+    }
+    const catalog = list.map(s => ({ id: s.id, title: s.title || '', artist: s.artist || '' }));
+    try {
+      await Promise.all([
+        fetch(`${db}/rooms/${encodeURIComponent(room)}/meta.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(meta)
+        }),
+        fetch(`${db}/rooms/${encodeURIComponent(room)}/catalog.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(catalog)
+        })
+      ]);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function updateHostRequestsBadge() {
+    const entries = Object.values(hostRequestsMap || {}).filter(r => r && r.id);
+    const count = entries.length;
+    const btn = $('btnCrowdRequests');
+    const badge = $('requestsCountBadge');
+    const modalCount = $('requestsModalCount');
+    if (btn) btn.classList.toggle('hidden', !state.broadcasting && count === 0);
+    if (badge) {
+      badge.textContent = String(count);
+      badge.classList.toggle('hidden', count === 0);
+    }
+    if (modalCount) modalCount.textContent = String(count);
+  }
+
+  function renderHostRequestsModal() {
+    const listEl = $('crowdRequestsList');
+    if (!listEl) return;
+    const entries = Object.entries(hostRequestsMap || {})
+      .filter(([, r]) => r && r.id)
+      .map(([key, r]) => ({
+        key,
+        id: r.id,
+        title: r.title || '',
+        artist: r.artist || '',
+        votes: r.voters ? Object.keys(r.voters).length : (Number(r.votes) || 1),
+        createdAt: r.createdAt || 0
+      }))
+      .sort((a, b) => (b.votes - a.votes) || (a.createdAt - b.createdAt));
+
+    updateHostRequestsBadge();
+    if (!entries.length) {
+      listEl.innerHTML = '<div class="text-center opacity-60 py-10 text-xs">עדיין אין בקשות מהקהל. ברגע שאורחים יבקשו שירים, הם יופיעו כאן ממוינים לפי הצבעות.</div>';
+      return;
+    }
+
+    listEl.innerHTML = entries.map(r => `
+      <div class="rounded-xl surface-muted border p-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="font-bold truncate">${escapeHtml(r.title)}</div>
+          ${r.artist ? `<div class="text-[11px] opacity-70 truncate">${escapeHtml(r.artist)}</div>` : ''}
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 text-xs font-extrabold">👍 ${r.votes}</span>
+          <button data-play-req="${escapeHtml(r.key)}" data-song-id="${escapeHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">נגן</button>
+          <button data-del-req="${escapeHtml(r.key)}" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-rose-500 text-xs" title="הסר בקשה">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('[data-play-req]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const reqKey = btn.dataset.playReq;
+        const songId = btn.dataset.songId;
+        const song = state.songs.find(s => s.id === songId);
+        if (song) {
+          state.activeSongId = song.id;
+          persistState();
+          renderAll();
+          showToast(`נפתח על הבמה: ${song.title}`);
+        } else {
+          showToast('השיר לא נמצא בספרייה המקומית', true);
+        }
+        await deleteHostRequest(reqKey);
+        const modal = $('crowdRequestsModal');
+        if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      });
+    });
+
+    listEl.querySelectorAll('[data-del-req]').forEach(btn => {
+      btn.addEventListener('click', () => deleteHostRequest(btn.dataset.delReq));
+    });
+  }
+
+  async function fetchHostRequests() {
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const room = (state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db || !state.broadcasting) return;
+    try {
+      const res = await fetch(`${db}/rooms/${encodeURIComponent(room)}/requests.json`, { cache: 'no-store' });
+      if (!res.ok) return;
+      hostRequestsMap = (await res.json()) || {};
+      renderHostRequestsModal();
+    } catch (e) {}
+  }
+
+  async function deleteHostRequest(reqKey) {
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const room = (state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db || !reqKey) return;
+    delete hostRequestsMap[reqKey];
+    renderHostRequestsModal();
+    try {
+      await fetch(`${db}/rooms/${encodeURIComponent(room)}/requests/${encodeURIComponent(reqKey)}.json`, { method: 'DELETE' });
+    } catch (e) {}
+  }
+
+  async function clearAllHostRequests() {
+    const db = normalizeFirebaseUrl(state.crowdDbUrl);
+    const room = (state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
+    if (!db) return;
+    hostRequestsMap = {};
+    renderHostRequestsModal();
+    try {
+      await fetch(`${db}/rooms/${encodeURIComponent(room)}/requests.json`, { method: 'DELETE' });
+      showToast('רשימת הבקשות נוקתה');
+    } catch (e) {}
+  }
+
+  function startHostRequestsPolling() {
+    if (hostRequestsPollTimer) clearInterval(hostRequestsPollTimer);
+    updateHostRequestsBadge();
+    if (!state.broadcasting) return;
+    fetchHostRequests();
+    hostRequestsPollTimer = setInterval(fetchHostRequests, 6000);
+  }
+
+  function stopHostRequestsPolling() {
+    if (hostRequestsPollTimer) {
+      clearInterval(hostRequestsPollTimer);
+      hostRequestsPollTimer = null;
+    }
+    updateHostRequestsBadge();
+  }
+
   function generateRandomRoomCode() {
     const num = Math.floor(1000 + Math.random() * 9000);
     return `SH${num}`;
@@ -3374,7 +3616,7 @@ The [C]radio re[G]minds me of my [D]home far away`
     const room = (roomOverride || state.crowdRoom || 'SHIRA').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SHIRA';
     if (!db) return;
     try {
-      await fetch(`${db}/rooms/${encodeURIComponent(room)}.json`, {
+      await fetch(`${db}/rooms/${encodeURIComponent(room)}/live.json`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ended: true, title: '', artist: '', lines: [], updatedAt: Date.now() })
@@ -3596,6 +3838,18 @@ The [C]radio re[G]minds me of my [D]home far away`
     let guestDark = localStorage.getItem('shiralive_guest_dark') !== '0';
     let lastSongTitle = '';
 
+    let guestDeviceId = localStorage.getItem('shiralive_guest_device');
+    if (!guestDeviceId) {
+      guestDeviceId = 'g_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem('shiralive_guest_device', guestDeviceId);
+    }
+    let guestTab = 'lyrics';
+    let guestCatalog = [];
+    let guestMeta = { requestsOpen: true, catalogScope: 'all', activeSetName: '' };
+    let guestRequests = {};
+
+    const safeKey = (id) => String(id || '').replace(/[.#$\[\]\/]/g, '_').slice(0, 80) || ('s_' + Date.now());
+
     const applyGuestStyle = () => {
       $('guestLyricsBody').style.fontSize = `${guestFont}px`;
       view.className = guestDark
@@ -3605,7 +3859,44 @@ The [C]radio re[G]minds me of my [D]home far away`
       hdr.className = guestDark
         ? 'px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0'
         : 'px-4 py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2 shrink-0';
+      const nav = $('guestTabBar');
+      if (nav) {
+        nav.className = guestDark
+          ? 'shrink-0 border-t border-slate-800 bg-slate-900/95 px-2 py-1.5 grid grid-cols-3 gap-1.5 text-xs font-bold'
+          : 'shrink-0 border-t border-slate-200 bg-white px-2 py-1.5 grid grid-cols-3 gap-1.5 text-xs font-bold';
+      }
+      const srch = $('guestCatalogSearch');
+      if (srch) {
+        srch.className = guestDark
+          ? 'w-full text-sm rounded-xl bg-slate-800 border border-slate-700 text-white px-3.5 py-2.5 outline-none focus:border-amber-500'
+          : 'w-full text-sm rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 outline-none focus:border-amber-500';
+      }
+      ['lyrics', 'catalog', 'queue'].forEach(tab => {
+        const b = view.querySelector(`[data-gtab="${tab}"]`);
+        if (!b) return;
+        const active = guestTab === tab;
+        b.className = active
+          ? 'py-2 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center gap-1.5 transition relative font-extrabold'
+          : (guestDark
+              ? 'py-2 rounded-xl bg-slate-800 text-slate-200 flex items-center justify-center gap-1.5 transition relative'
+              : 'py-2 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center gap-1.5 transition relative');
+      });
     };
+
+    const switchGuestTab = (tab) => {
+      guestTab = tab;
+      $('guestLyricsBody').classList.toggle('hidden', tab !== 'lyrics');
+      $('guestCatalogPanel').classList.toggle('hidden', tab !== 'catalog');
+      $('guestCatalogPanel').classList.toggle('flex', tab === 'catalog');
+      $('guestQueuePanel').classList.toggle('hidden', tab !== 'queue');
+      applyGuestStyle();
+      if (tab === 'catalog') renderGuestCatalog();
+      if (tab === 'queue') renderGuestQueue();
+    };
+    ['guestTabLyrics', 'guestTabCatalog', 'guestTabQueue'].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener('click', () => switchGuestTab(el.dataset.gtab));
+    });
     applyGuestStyle();
 
     $('btnGuestFontUp').addEventListener('click', () => {
@@ -3669,6 +3960,196 @@ The [C]radio re[G]minds me of my [D]home far away`
       if (changed) body.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    const updateGuestQueueBadge = () => {
+      const count = Object.values(guestRequests || {}).filter(r => r && r.id).length;
+      const b = $('guestQueueBadge');
+      if (b) {
+        b.textContent = String(count);
+        b.classList.toggle('hidden', count === 0);
+      }
+    };
+
+    const toggleGuestRequestVote = async (song) => {
+      if (!guestMeta.requestsOpen) return;
+      const key = safeKey(song.id);
+      const existing = guestRequests[key];
+      const voted = Boolean(existing && existing.voters && existing.voters[guestDeviceId]);
+      const baseReqUrl = `${db}/rooms/${encodeURIComponent(room)}/requests/${encodeURIComponent(key)}`;
+      try {
+        if (!existing) {
+          const obj = {
+            id: song.id,
+            title: song.title || '',
+            artist: song.artist || '',
+            createdAt: Date.now(),
+            voters: { [guestDeviceId]: true }
+          };
+          guestRequests[key] = obj;
+          updateGuestQueueBadge();
+          if (guestTab === 'catalog') renderGuestCatalog();
+          if (guestTab === 'queue') renderGuestQueue();
+          await fetch(`${baseReqUrl}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(obj)
+          });
+        } else if (voted) {
+          delete existing.voters[guestDeviceId];
+          const remaining = Object.keys(existing.voters || {}).length;
+          if (remaining === 0) {
+            delete guestRequests[key];
+            updateGuestQueueBadge();
+            if (guestTab === 'catalog') renderGuestCatalog();
+            if (guestTab === 'queue') renderGuestQueue();
+            await fetch(`${baseReqUrl}.json`, { method: 'DELETE' });
+          } else {
+            updateGuestQueueBadge();
+            if (guestTab === 'catalog') renderGuestCatalog();
+            if (guestTab === 'queue') renderGuestQueue();
+            await fetch(`${baseReqUrl}/voters/${encodeURIComponent(guestDeviceId)}.json`, { method: 'DELETE' });
+          }
+        } else {
+          existing.voters = existing.voters || {};
+          existing.voters[guestDeviceId] = true;
+          updateGuestQueueBadge();
+          if (guestTab === 'catalog') renderGuestCatalog();
+          if (guestTab === 'queue') renderGuestQueue();
+          await fetch(`${baseReqUrl}/voters/${encodeURIComponent(guestDeviceId)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(true)
+          });
+        }
+      } catch (e) {}
+    };
+
+    const renderGuestCatalog = () => {
+      const listEl = $('guestCatalogList');
+      const metaEl = $('guestCatalogMeta');
+      if (!listEl) return;
+      const q = ($('guestCatalogSearch')?.value || '').trim().toLowerCase();
+      const scopeLabel = guestMeta.catalogScope === 'set' && guestMeta.activeSetName
+        ? `סטליסט: ${guestMeta.activeSetName}`
+        : `ספרייה מלאה`;
+      if (metaEl) {
+        metaEl.textContent = guestMeta.requestsOpen
+          ? `${scopeLabel} · ${guestCatalog.length} שירים`
+          : `בקשות הקהל סגורות כרגע`;
+      }
+      if (!guestCatalog.length) {
+        listEl.innerHTML = '<div class="text-center opacity-60 py-10 text-xs">רשימת השירים תופיע כאן כשהמנחה יפרסם את השידור.</div>';
+        return;
+      }
+      const filtered = q
+        ? guestCatalog.filter(s => (s.title || '').toLowerCase().includes(q) || (s.artist || '').toLowerCase().includes(q))
+        : guestCatalog;
+      const shown = filtered.slice(0, 120);
+      if (!shown.length) {
+        listEl.innerHTML = '<div class="text-center opacity-60 py-8 text-xs">לא נמצאו שירים מתאימים לחיפוש.</div>';
+        return;
+      }
+      const cardCls = guestDark
+        ? 'rounded-xl bg-slate-900 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2'
+        : 'rounded-xl bg-white border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2';
+      listEl.innerHTML = shown.map(s => {
+        const key = safeKey(s.id);
+        const req = guestRequests[key];
+        const votes = req && req.voters ? Object.keys(req.voters).length : 0;
+        const voted = Boolean(req && req.voters && req.voters[guestDeviceId]);
+        const btnCls = voted
+          ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold shrink-0'
+          : (guestMeta.requestsOpen
+              ? (guestDark ? 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold shrink-0' : 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-amber-700 text-xs font-bold shrink-0')
+              : 'px-3 py-1.5 rounded-lg bg-slate-700/40 opacity-50 text-xs font-bold shrink-0 cursor-not-allowed');
+        const btnText = voted ? `👍 ${votes}` : (votes > 0 ? `👍 ${votes}` : 'בקש שיר');
+        return `<div class="${cardCls}">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold truncate">${escapeHtml(s.title)}</div>
+            ${s.artist ? `<div class="text-xs opacity-65 truncate">${escapeHtml(s.artist)}</div>` : ''}
+          </div>
+          <button data-req-id="${escapeHtml(s.id)}" class="${btnCls}" ${guestMeta.requestsOpen ? '' : 'disabled'}>${btnText}</button>
+        </div>`;
+      }).join('');
+      if (filtered.length > 120) {
+        listEl.innerHTML += `<div class="text-center text-[11px] opacity-60 py-2">מוצגים 120 מתוך ${filtered.length} — הקלד לחיפוש מדויק יותר</div>`;
+      }
+      listEl.querySelectorAll('[data-req-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const song = guestCatalog.find(x => x.id === btn.dataset.reqId);
+          if (song) toggleGuestRequestVote(song);
+        });
+      });
+    };
+
+    const renderGuestQueue = () => {
+      const el = $('guestQueueList');
+      if (!el) return;
+      const entries = Object.values(guestRequests || {})
+        .filter(r => r && r.id)
+        .map(r => ({
+          ...r,
+          votes: r.voters ? Object.keys(r.voters).length : 1,
+          voted: Boolean(r.voters && r.voters[guestDeviceId])
+        }))
+        .sort((a, b) => (b.votes - a.votes) || ((a.createdAt || 0) - (b.createdAt || 0)));
+      if (!entries.length) {
+        el.innerHTML = `<div class="text-center opacity-60 py-12 space-y-2 text-xs">
+          <div class="text-2xl">🎤</div>
+          <div>עדיין אין בקשות בתור.</div>
+          <div>עבור ללשונית <strong>שירים</strong> ובקש שיר שתרצה לשיר!</div>
+        </div>`;
+        return;
+      }
+      const cardCls = guestDark
+        ? 'rounded-xl bg-slate-900 border border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2'
+        : 'rounded-xl bg-white border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2';
+      el.innerHTML = entries.map((r, i) => `
+        <div class="${cardCls}">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="text-xs font-extrabold opacity-50 w-5 text-center">${i + 1}</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-bold truncate">${escapeHtml(r.title)}</div>
+              ${r.artist ? `<div class="text-xs opacity-65 truncate">${escapeHtml(r.artist)}</div>` : ''}
+            </div>
+          </div>
+          <button data-q-id="${escapeHtml(r.id)}" class="${r.voted ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold shrink-0' : (guestDark ? 'px-3 py-1.5 rounded-lg bg-slate-800 text-amber-400 text-xs font-bold shrink-0' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-amber-700 text-xs font-bold shrink-0')}" ${guestMeta.requestsOpen ? '' : 'disabled'}>👍 ${r.votes}</button>
+        </div>
+      `).join('');
+      el.querySelectorAll('[data-q-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = entries.find(x => x.id === btn.dataset.qId);
+          if (r) toggleGuestRequestVote({ id: r.id, title: r.title, artist: r.artist });
+        });
+      });
+    };
+
+    const gSearch = $('guestCatalogSearch');
+    if (gSearch) gSearch.addEventListener('input', renderGuestCatalog);
+
+    const applyRoomSnapshot = (data) => {
+      if (!data) return;
+      if (data.live && typeof data.live === 'object') {
+        renderGuestPayload(data.live);
+      } else if (data.title || data.ended) {
+        // Legacy flat room format support
+        renderGuestPayload(data);
+      }
+      if (data.meta && typeof data.meta === 'object') {
+        guestMeta = { ...guestMeta, ...data.meta };
+      }
+      if (Array.isArray(data.catalog)) {
+        guestCatalog = data.catalog;
+      }
+      if (data.requests && typeof data.requests === 'object') {
+        guestRequests = data.requests;
+      } else if (data.requests === null) {
+        guestRequests = {};
+      }
+      updateGuestQueueBadge();
+      if (guestTab === 'catalog') renderGuestCatalog();
+      if (guestTab === 'queue') renderGuestQueue();
+    };
+
     const roomUrl = `${db}/rooms/${encodeURIComponent(room)}.json`;
 
     const fetchOnce = async () => {
@@ -3677,7 +4158,7 @@ The [C]radio re[G]minds me of my [D]home far away`
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         setGuestStatus(true, 'מחובר לשידור חי');
-        if (data) renderGuestPayload(data);
+        if (data) applyRoomSnapshot(data);
       } catch (e) {
         setGuestStatus(false, 'מתחבר מחדש...');
       }
@@ -3693,9 +4174,29 @@ The [C]radio re[G]minds me of my [D]home far away`
           try {
             const msg = JSON.parse(ev.data);
             setGuestStatus(true, 'מחובר לשידור חי');
-            if (msg && msg.data) renderGuestPayload(msg.data);
+            if (!msg) return;
+            if (msg.path === '/') {
+              if (msg.data) applyRoomSnapshot(msg.data);
+            } else if (msg.path === '/live') {
+              if (msg.data) renderGuestPayload(msg.data);
+            } else if (msg.path === '/meta') {
+              if (msg.data) guestMeta = { ...guestMeta, ...msg.data };
+              if (guestTab === 'catalog') renderGuestCatalog();
+              if (guestTab === 'queue') renderGuestQueue();
+            } else if (msg.path === '/catalog') {
+              guestCatalog = Array.isArray(msg.data) ? msg.data : [];
+              if (guestTab === 'catalog') renderGuestCatalog();
+            } else if (msg.path === '/requests') {
+              guestRequests = msg.data || {};
+              updateGuestQueueBadge();
+              if (guestTab === 'catalog') renderGuestCatalog();
+              if (guestTab === 'queue') renderGuestQueue();
+            } else if (msg.path && msg.path.startsWith('/requests/')) {
+              fetchOnce();
+            }
           } catch (e) {}
         });
+        es.addEventListener('patch', () => fetchOnce());
         es.addEventListener('error', () => {
           setGuestStatus(false, 'מתחבר מחדש...');
         });
@@ -4130,6 +4631,7 @@ The [C]radio re[G]minds me of my [D]home far away`
       state.broadcasting = false;
       lastPublishedSignature = '';
       await publishCrowdEnded(prevRoom);
+      stopHostRequestsPolling();
       renderBroadcastModalUI();
       setBroadcastStatus('השידור הופסק ומסך הקהל נוקה עם הודעת סיום.', false);
       showToast('השידור לקהל הופסק');
@@ -4148,6 +4650,8 @@ The [C]radio re[G]minds me of my [D]home far away`
     setBroadcastStatus('מתחבר ומשדר את השיר הנוכחי...', false);
     const ok = await publishCrowdState(getActiveSong(), true);
     if (ok) {
+      publishCrowdCatalogAndMeta();
+      startHostRequestsPolling();
       renderBroadcastModalUI();
       setBroadcastStatus(`משדר חי בחדר ${room}! כל החלפת שיר אצלך מתעדכנת אצל הקהל אוטומטית.`, false);
       showToast('השידור החי לקהל הופעל');
@@ -4172,6 +4676,46 @@ The [C]radio re[G]minds me of my [D]home far away`
     const ok = await publishCrowdState(getActiveSong(), true);
     if (ok) showToast('השיר הנוכחי שודר שוב לקהל');
   });
+  if ($('crowdRequestsOpenToggle')) {
+    $('crowdRequestsOpenToggle').addEventListener('change', () => {
+      if (state.broadcasting) publishCrowdCatalogAndMeta();
+    });
+  }
+  if ($('crowdCatalogScope')) {
+    $('crowdCatalogScope').addEventListener('change', () => {
+      if (state.broadcasting) {
+        publishCrowdCatalogAndMeta();
+        showToast('רשימת השירים לקהל עודכנה');
+      }
+    });
+  }
+  if ($('btnCrowdRequests')) {
+    $('btnCrowdRequests').addEventListener('click', () => {
+      const modal = $('crowdRequestsModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      fetchHostRequests();
+      renderHostRequestsModal();
+      if (window.lucide) lucide.createIcons();
+    });
+  }
+  if ($('btnCloseRequestsModal')) {
+    $('btnCloseRequestsModal').addEventListener('click', () => {
+      const modal = $('crowdRequestsModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+  }
+  if ($('btnRefreshRequests')) {
+    $('btnRefreshRequests').addEventListener('click', fetchHostRequests);
+  }
+  if ($('btnClearAllRequests')) {
+    $('btnClearAllRequests').addEventListener('click', () => {
+      if (confirm('לנקות את כל בקשות הקהל?')) clearAllHostRequests();
+    });
+  }
   $('btnCloseCrowd').addEventListener('click', () => {
     $('crowdModal').classList.add('hidden');
     $('crowdModal').classList.remove('flex');
